@@ -1,0 +1,107 @@
+// Two interchangeable stream implementations. Both are async generators yielding:
+//   { type: 'content', text }                     one per streamed chunk
+//   { type: 'usage', input, output }              token counts when the provider reports them
+// The benchmark engine never knows which one it is talking to: swap by config only.
+import { MAX_TOKENS, TEMPERATURE, TIMEOUT_MS } from '../config/providers.js';
+
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+export class HttpError extends Error {
+  constructor(status, message, retryAfterMs = null) {
+    super(message);
+    this.status = status;
+    this.retryAfterMs = retryAfterMs;
+  }
+}
+
+/** Retry on rate limits / transient upstream errors / network problems. Never on 4xx auth or bad-request. */
+export const isRetryable = (err) =>
+  err instanceof HttpError ? [429, 502, 503, 504].includes(err.status) : ['TypeError', 'TimeoutError', 'AbortError'].includes(err.name);
+
+const parseRetryAfter = (v) => {
+  if (!v) return null;
+  const s = Number(v);
+  return Number.isFinite(s) ? Math.min(s * 1000, 30_000) : null;
+};
+
+// ---------------------------------------------------------------- live (OpenAI-compatible SSE)
+export async function* streamLive(p, prompt) {
+  const res = await fetch(`${p.baseUrl}/chat/completions`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${p.apiKey}` },
+    body: JSON.stringify({
+      model: p.model,
+      messages: [{ role: 'user', content: prompt.text }],
+      stream: true,
+      stream_options: { include_usage: true }, // ask for exact token usage in the final chunk
+      temperature: TEMPERATURE,
+      max_tokens: MAX_TOKENS,
+    }),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+
+  if (!res.ok) {
+    const body = await res.text().catch(() => '');
+    throw new HttpError(res.status, body.slice(0, 300), parseRetryAfter(res.headers.get('retry-after')));
+  }
+
+  const decoder = new TextDecoder();
+  let buf = '';
+  for await (const chunk of res.body) {
+    buf += decoder.decode(chunk, { stream: true });
+    let nl;
+    while ((nl = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, nl).trim();
+      buf = buf.slice(nl + 1);
+      if (!line.startsWith('data:')) continue;
+      const data = line.slice(5).trim();
+      if (data === '[DONE]') return;
+      let j;
+      try { j = JSON.parse(data); } catch { continue; }
+      if (j.error) throw new HttpError(Number(j.error.code) || 502, JSON.stringify(j.error).slice(0, 300));
+      const text = j.choices?.[0]?.delta?.content;
+      if (text) yield { type: 'content', text };
+      if (j.usage) yield { type: 'usage', input: j.usage.prompt_tokens, output: j.usage.completion_tokens };
+    }
+  }
+}
+
+// ---------------------------------------------------------------- mock (deterministic, seeded)
+const hash = (s) => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+const mulberry32 = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const gauss = (rng) => Math.sqrt(-2 * Math.log(1 - rng())) * Math.cos(2 * Math.PI * rng());
+
+const MOCK_TOKENS = { coding: 230, reasoning: 170, json: 70, summarization: 90 };
+// Mock runs MOCK_SPEED x faster than "real time" so demos finish in seconds. Numbers are synthetic either way.
+export const SPEED = Number(process.env.MOCK_SPEED || 6);
+
+// Prompts that fail permanently on competitor A during the first pass of a --simulate-failure run.
+// (They succeed on a later resume, which demonstrates retry-after-failure.)
+const PERMANENT_FAILS = new Set(['c02|2', 'c04|3']);
+
+export async function* streamMock(p, prompt, ctx) {
+  const rng = mulberry32(hash(`${p.key}|${prompt.id}|${ctx.iteration}|${ctx.attempt}`));
+
+  if (ctx.simulateFailure && p.key === 'comp1') {
+    if (ctx.resumes === 0 && PERMANENT_FAILS.has(`${prompt.id}|${ctx.iteration}`)) {
+      await sleep(30);
+      throw new HttpError(500, 'MOCK permanent upstream error');          // not retryable -> counted as error
+    }
+    if (rng() < 0.18) {
+      await sleep(20);
+      throw new HttpError(rng() < 0.5 ? 429 : 503, 'MOCK transient error', 150 / SPEED); // retry recovers
+    }
+  }
+
+  await sleep((p.mock.ttft * Math.exp(0.3 * gauss(rng))) / SPEED);        // log-normal TTFT
+  const tps = p.mock.tps * Math.exp(0.15 * gauss(rng));
+  const total = Math.min(MAX_TOKENS, Math.round(MOCK_TOKENS[prompt.category] * (0.8 + 0.4 * rng())));
+  for (let sent = 0; sent < total; sent += 4) {
+    const n = Math.min(4, total - sent);
+    if (sent > 0) await sleep((n * 1000) / tps / SPEED);
+    yield { type: 'content', text: 'tok '.repeat(n) };
+  }
+  yield { type: 'usage', input: Math.ceil(prompt.text.length / 4) + 8, output: total };
+}
+
+export const stream = (p, prompt, ctx) => (p.mock ? streamMock(p, prompt, ctx) : streamLive(p, prompt));

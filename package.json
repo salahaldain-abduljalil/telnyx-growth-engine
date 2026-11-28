@@ -1,0 +1,17 @@
+{
+  "name": "telnyx-technical-growth-engine",
+  "version": "0.1.0",
+  "description": "Benchmark a model -> landing page -> X campaign -> attribution. One command per model.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "run:mock": "node src/cli.js run --model demo/model-a --mock",
+    "test": "node src/cli.js run --model demo/model-a --mock --simulate-failure --fresh"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "better-sqlite3": "^11.5.0"
+  }
+}

@@ -1,0 +1,57 @@
+// Providers, benchmark constants and pricing. Everything is env-driven: no keys or prices in code.
+
+// Identical for every provider -> fair comparison.
+export const MAX_TOKENS = 512;
+export const TEMPERATURE = 0;
+export const ITERATIONS = 3;
+export const MAX_ATTEMPTS = 4;      // 1 try + 3 retries on 429/502/503/504/network errors
+export const TIMEOUT_MS = 60_000;
+
+/**
+ * Optional pricing table (USD per 1M tokens). Add rows as you verify them:
+ *   'telnyx:<model-id>': { in: 0.00, out: 0.00, source: 'https://...', checked: 'YYYY-MM-DD' }
+ * Env vars (<PREFIX>_PRICE_IN / _OUT / _SOURCE) override the table.
+ * If neither is set, cost is reported as UNKNOWN. We never guess a price.
+ */
+export const PRICING = {};
+
+function resolvePrice(prefix, providerKey, model) {
+  const e = process.env;
+  if (e[`${prefix}_PRICE_IN`] && e[`${prefix}_PRICE_OUT`]) {
+    return { in: +e[`${prefix}_PRICE_IN`], out: +e[`${prefix}_PRICE_OUT`], source: e[`${prefix}_PRICE_SOURCE`] || 'env (source not documented!)' };
+  }
+  return PRICING[`${providerKey}:${model}`] || null;
+}
+
+const MOCK_PRICE = (i, o) => ({ in: i, out: o, source: 'MOCK pricing - not real, for demo only' });
+
+/**
+ * Build the 3 providers for a run.
+ * `comp1` / `comp2` are the comparable model IDs at each competitor (IDs differ per provider).
+ */
+export function buildProviders({ model, comp1, comp2, mock = false }) {
+  const e = process.env;
+
+  if (mock) {
+    // Deterministic synthetic profiles (see clients.js). Clearly NOT real measurements.
+    return [
+      { key: 'telnyx', label: 'Telnyx',       model, mock: { ttft: 190, tps: 95 },  price: MOCK_PRICE(0.20, 0.60) },
+      { key: 'comp1',  label: e.COMP1_NAME || 'Competitor A', model: comp1 || model, mock: { ttft: 260, tps: 82 },  price: MOCK_PRICE(0.30, 0.90) },
+      { key: 'comp2',  label: e.COMP2_NAME || 'Competitor B', model: comp2 || model, mock: { ttft: 225, tps: 118 }, price: MOCK_PRICE(0.25, 0.75) },
+    ];
+  }
+
+  const providers = [
+    { key: 'telnyx', label: 'Telnyx', model, baseUrl: e.TELNYX_BASE_URL || 'https://api.telnyx.com/v2/ai', apiKey: e.TELNYX_API_KEY, envs: ['TELNYX_API_KEY'], prefix: 'TELNYX' },
+    { key: 'comp1', label: e.COMP1_NAME || 'Competitor A', model: comp1 || e.COMP1_MODEL, baseUrl: e.COMP1_BASE_URL, apiKey: e.COMP1_API_KEY, envs: ['COMP1_BASE_URL', 'COMP1_API_KEY', 'COMP1_MODEL or --comp1'], prefix: 'COMP1' },
+    { key: 'comp2', label: e.COMP2_NAME || 'Competitor B', model: comp2 || e.COMP2_MODEL, baseUrl: e.COMP2_BASE_URL, apiKey: e.COMP2_API_KEY, envs: ['COMP2_BASE_URL', 'COMP2_API_KEY', 'COMP2_MODEL or --comp2'], prefix: 'COMP2' },
+  ];
+
+  const missing = providers.filter((p) => !p.apiKey || !p.baseUrl || !p.model).map((p) => `${p.label}: need ${p.envs.join(', ')}`);
+  if (missing.length) throw new Error(`Missing live credentials (use --mock to run without keys):\n  - ${missing.join('\n  - ')}`);
+
+  return providers.map((p) => ({ ...p, baseUrl: p.baseUrl.replace(/\/+$/, ''), price: resolvePrice(p.prefix, p.key, p.model) }));
+}
+
+/** Provider info that is safe to persist / publish (no keys). */
+export const publicProvider = ({ key, label, model, baseUrl, price }) => ({ key, label, model, baseUrl: baseUrl || null, price });
