@@ -26,19 +26,29 @@ const parseRetryAfter = (v) => {
 
 // ---------------------------------------------------------------- live (OpenAI-compatible SSE)
 export async function* streamLive(p, prompt) {
-  const res = await fetch(`${p.baseUrl}/chat/completions`, {
+  const send = () => fetch(`${p.baseUrl}/chat/completions`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${p.apiKey}` },
     body: JSON.stringify({
       model: p.model,
       messages: [{ role: 'user', content: prompt.text }],
       stream: true,
-      stream_options: { include_usage: true }, // ask for exact token usage in the final chunk
+      // Ask for exact token usage in the final chunk. Not every provider documents this field. If a provider rejects it
+      // (HTTP 400 naming it) we retry once without it and remember that for the rest of the run; STREAM_USAGE=0 omits it
+      // from the start. Without usage, tokens are estimated at ~4 chars/token and flagged 'estimated' in the results.
+      ...(p.noUsage || process.env.STREAM_USAGE === '0' ? {} : { stream_options: { include_usage: true } }),
       temperature: TEMPERATURE,
       max_tokens: p.maxTokens ?? MAX_TOKENS,
     }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
+
+  let res = await send();
+  if (res.status === 400 && !p.noUsage) {
+    const body = await res.text().catch(() => '');
+    if (/stream_options|include_usage/i.test(body)) { p.noUsage = true; res = await send(); }
+    else throw new HttpError(400, body.slice(0, 300));
+  }
 
   if (!res.ok) {
     const body = await res.text().catch(() => '');

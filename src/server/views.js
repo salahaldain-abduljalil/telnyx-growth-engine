@@ -36,10 +36,10 @@ const badge = (text, tone = 'mute') => {
 };
 
 const copyBtn = (id) => `<button type="button" data-copy="${id}" class="text-xs border border-line hover:border-brand hover:text-brand rounded px-2.5 py-1 transition-colors">Copy</button>`;
-const COPY_JS = `document.addEventListener('click',function(e){var b=e.target.closest('[data-copy]');if(!b)return;var el=document.getElementById(b.dataset.copy);navigator.clipboard.writeText(el.innerText).then(function(){var t=b.textContent;b.textContent='Copied';setTimeout(function(){b.textContent=t},1200)})});`;
+const COPY_JS = `document.addEventListener('click',function(e){var b=e.target.closest('[data-copy]');if(!b)return;var el=document.getElementById(b.dataset.copy);navigator.clipboard.writeText(el.textContent).then(function(){var t=b.textContent;b.textContent='Copied';setTimeout(function(){b.textContent=t},1200)})});`;
 
 // ------------------------------------------------------------------ landing page
-export function landingPage({ slug, run, summary, cfg, landing, curl }) {
+export function landingPage({ slug, run, summary, cfg, landing, curl, starter }) {
   const keys = Object.keys(summary);
   const rank = (field, lower = true) => {
     const vals = keys.filter((k) => summary[k][field] != null).sort((a, b) => (lower ? summary[a][field] - summary[b][field] : summary[b][field] - summary[a][field]));
@@ -138,8 +138,9 @@ ${mockBanner(run.source)}
   <div class="grid lg:grid-cols-2 gap-5 mt-7">
     <div class="bg-panel border border-line rounded-xl p-5"><div class="flex justify-between items-center mb-3"><p class="text-sm text-slate-300">cURL</p>${copyBtn('curl-snippet')}</div>
       <pre id="curl-snippet" class="font-mono text-xs whitespace-pre-wrap break-all text-slate-200">${esc(curl)}</pre></div>
-    <div class="bg-panel border border-line rounded-xl p-5 flex flex-col justify-between"><div><p class="text-sm text-slate-300">Starter app</p><p class="text-mute mt-2">A single Node.js file, already set to ${esc(run.model)} and streaming. Add your API key and run it.</p></div>
-      <div class="mt-5 flex gap-3"><a href="/models/${esc(slug)}/starter.js" download class="border border-line hover:border-brand rounded px-4 py-2 text-sm font-medium">Download starter.js</a><a href="/cta/${esc(slug)}" class="bg-brand text-ink font-semibold rounded px-4 py-2 text-sm hover:brightness-110">Get an API key</a></div></div>
+    <div class="bg-panel border border-line rounded-xl p-5 flex flex-col justify-between"><div><div class="flex justify-between items-center mb-2"><p class="text-sm text-slate-300">Starter app (Node.js 18+)</p>${copyBtn('starter-code')}</div><p class="text-mute text-sm">One file, already set to ${esc(run.model)} and streaming. Copy it, add your API key and run it.</p>
+        <details class="mt-3"><summary class="cursor-pointer text-sm text-brand">View code</summary><pre id="starter-code" class="font-mono text-xs whitespace-pre-wrap break-all text-slate-200 mt-3 max-h-72 overflow-auto">${esc(starter)}</pre></details></div>
+      <div class="mt-5 flex flex-wrap gap-3"><a href="/models/${esc(slug)}/starter.js" download class="border border-line hover:border-brand rounded px-4 py-2 text-sm font-medium">Download starter.js</a><a href="/cta/${esc(slug)}" class="bg-brand text-ink font-semibold rounded px-4 py-2 text-sm hover:brightness-110">Get an API key</a></div></div>
   </div>
 </section>
 

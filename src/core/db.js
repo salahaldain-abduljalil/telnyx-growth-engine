@@ -1,10 +1,10 @@
-// SQLite persistence. One file, synchronous, easy to inspect: `sqlite3 data/engine.db`
+// SQLite persistence. One file, synchronous, easy to inspect: `sqlite3 $DATA_DIR/engine.db`
 // Campaign + attribution tables are added in Steps 3-4 in this same file.
 import Database from 'better-sqlite3';
 import fs from 'node:fs';
 import path from 'node:path';
+import { DB_PATH } from '../config/paths.js';
 
-const DB_PATH = process.env.DB_PATH || 'data/engine.db';
 fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 
 export const db = new Database(DB_PATH);

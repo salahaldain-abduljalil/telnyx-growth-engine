@@ -8,6 +8,7 @@ import { PROMPTS } from '../config/prompts.js';
 import * as store from './db.js';
 import { writeBenchmarkPng } from './chartGenerator.js';
 import { sleep } from './clients.js';
+import { CONVERSATIONS_FILE } from '../config/paths.js';
 
 const shortModel = (m) => m.split('/').pop();
 const BASELINE_NUMBERS = ['1', '3', '20', '50', '60', '95', '180']; // p50 / p95 / 1M / method numbers
@@ -121,7 +122,7 @@ function templateReply(f, convo) {
 
 // ================================================================= LLM (Telnyx Inference, non-streaming JSON)
 async function llmJson({ system, user, model }) {
-  const base = (process.env.TELNYX_BASE_URL || 'https://api.telnyx.com/v2/ai').replace(/\/+$/, '');
+  const base = (process.env.TELNYX_BASE_URL || 'https://api.telnyx.com/v2/ai/openai').replace(/\/+$/, '');
   for (let attempt = 0; ; attempt++) {
     try {
       const res = await fetch(`${base}/chat/completions`, {
@@ -198,10 +199,10 @@ export async function discoverConversations(f, { mock, limit = 10, minScore = 0.
   try {
     if (mock) { candidates = MOCK_CONVOS.map((c) => ({ ...c, text: c.text.replaceAll('{m}', f.short) })); source = 'mock fixtures'; }
     else if (process.env.X_BEARER_TOKEN) { candidates = await searchX(f, process.env.X_BEARER_TOKEN); source = 'X API v2 recent search'; }
-    else if (fs.existsSync('data/conversations.json')) { candidates = JSON.parse(fs.readFileSync('data/conversations.json', 'utf8')); source = 'data/conversations.json (manual import)'; }
-    else limitation = 'No authorized discovery source configured: set X_BEARER_TOKEN (X API recent search, paid tier) or provide data/conversations.json exported from an authorized source. Scraping X was not used because it is not an authorized method.';
+    else if (fs.existsSync(CONVERSATIONS_FILE)) { candidates = JSON.parse(fs.readFileSync(CONVERSATIONS_FILE, 'utf8')); source = `${CONVERSATIONS_FILE} (manual import)`; }
+    else limitation = 'No authorized discovery source configured: set X_BEARER_TOKEN (X API recent search, paid tier) or provide a conversations.json (in DATA_DIR) exported from an authorized source. Scraping X was not used because it is not an authorized method.';
   } catch (e) {
-    limitation = `Discovery failed: ${e.message}. Provide data/conversations.json as a fallback.`;
+    limitation = `Discovery failed: ${e.message}. Provide conversations.json in DATA_DIR as a fallback.`;
   }
   const seen = new Set();
   const ranked = candidates.filter((c) => c.url && c.text && !seen.has(c.url) && seen.add(c.url))

@@ -5,6 +5,7 @@ import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { PROMPTS, PROMPTS_VERSION } from '../config/prompts.js';
 import { buildProviders, publicProvider, MAX_TOKENS, TEMPERATURE, ITERATIONS, MAX_ATTEMPTS } from '../config/providers.js';
+import { RAW_DIR } from '../config/paths.js';
 import { stream, sleep, HttpError, isRetryable, SPEED } from './clients.js';
 import * as store from './db.js';
 
@@ -161,8 +162,8 @@ export async function runBenchmark(opts) {
   const status = !complete || stop ? 'interrupted' : failed ? 'completed_with_errors' : 'completed';
 
   // Raw, auditable dump: every request + the exact method used.
-  fs.mkdirSync('data/raw', { recursive: true });
-  const rawPath = path.join('data/raw', `${slug}-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
+  fs.mkdirSync(RAW_DIR, { recursive: true });
+  const rawPath = path.join(RAW_DIR, `${slug}-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
   fs.writeFileSync(rawPath, JSON.stringify({
     run: { id: run.id, slug, model, source, status, resumes: run.resumes, created_at: run.created_at },
     methodology: methodology(cfg),

@@ -3,6 +3,7 @@
 import { Resvg } from '@resvg/resvg-js';
 import fs from 'node:fs';
 import path from 'node:path';
+import { ASSETS_DIR } from '../config/paths.js';
 
 const FONTS = ['assets/fonts/DejaVuSans.ttf', 'assets/fonts/DejaVuSans-Bold.ttf'].map((f) => path.resolve(f));
 const C = { bg: '#0B0F19', panel: '#121828', line: '#1E2740', text: '#E6EAF2', muted: '#8B95AD', accent: '#00E3AA', bar: '#3A4565' };
@@ -70,7 +71,7 @@ export function renderBenchmarkPng(summary, meta) {
 }
 
 export function writeBenchmarkPng(slug, summary, meta) {
-  const dir = path.join('data', 'assets', slug);
+  const dir = path.join(ASSETS_DIR, slug);
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, 'benchmark.png');
   fs.writeFileSync(file, renderBenchmarkPng(summary, meta));

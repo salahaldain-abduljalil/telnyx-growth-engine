@@ -11,11 +11,12 @@ import { generateCampaign, computeFacts, templateLanding } from '../core/campaig
 import { renderBenchmarkPng } from '../core/chartGenerator.js';
 import { stream } from '../core/clients.js';
 import * as V from './views.js';
+import { RAW_DIR } from '../config/paths.js';
 
 const COOKIE_DAYS = 7;
 const PLAYGROUND_MAX_TOKENS = 300;
 const PLAYGROUND_MAX_PROMPT = 1000;
-const telnyxBase = () => (process.env.TELNYX_BASE_URL || 'https://api.telnyx.com/v2/ai').replace(/\/+$/, '');
+const telnyxBase = () => (process.env.TELNYX_BASE_URL || 'https://api.telnyx.com/v2/ai/openai').replace(/\/+$/, '');
 const publicBase = (req) => (process.env.BASE_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
 
 // ---------------------------------------------------------------- small helpers
@@ -87,7 +88,10 @@ export function createApp() {
 
   const admin = (req, res, next) => {
     const token = process.env.ADMIN_TOKEN;
-    if (!token) return next();
+    if (!token) {
+      if (process.env.NODE_ENV === 'production') return res.status(503).type('text').send('ADMIN_TOKEN is not configured on this server, so admin pages are locked. Set ADMIN_TOKEN and restart.');
+      return next();                                   // local development: open
+    }
     const given = req.get('x-admin-token') || req.query.token || decodeURIComponent(parseCookies(req).admin || '');
     if (given && safeEq(given, token)) { if (req.query.token) setCookie(req, res, 'admin', token, { days: 1, strict: true }); return next(); }
     res.status(401).type('text').send('Admin token required. Open this page once with ?token=<ADMIN_TOKEN>, or send the x-admin-token header.');
@@ -108,7 +112,7 @@ export function createApp() {
     const m = model(req.params.slug); if (!m) return missing(res, req.params.slug);
     const landing = m.campaign?.landing ? JSON.parse(m.campaign.landing) : templateLanding(computeFacts(m.run));
     track(req, res, m.run.slug, 'page_view');
-    res.send(V.landingPage({ slug: m.run.slug, run: m.run, summary: m.summary, cfg: m.cfg, landing, curl: V.curlSnippet({ model: m.run.model, baseUrl: telnyxBase() }) }));
+    res.send(V.landingPage({ slug: m.run.slug, run: m.run, summary: m.summary, cfg: m.cfg, landing, curl: V.curlSnippet({ model: m.run.model, baseUrl: telnyxBase() }), starter: V.starterApp({ model: m.run.model, baseUrl: telnyxBase() }) }));
   });
 
   app.get('/models/:slug/starter.js', (req, res) => {
@@ -119,7 +123,7 @@ export function createApp() {
   app.get('/raw/:slug', (req, res) => {
     const m = model(req.params.slug); if (!m?.run.raw_path) return missing(res, req.params.slug);
     const file = path.resolve(m.run.raw_path);
-    if (!file.startsWith(path.resolve('data', 'raw') + path.sep) || !fs.existsSync(file)) return res.status(404).type('text').send('Raw file not found on this server.');
+    if (!file.startsWith(path.resolve(RAW_DIR) + path.sep) || !fs.existsSync(file)) return res.status(404).type('text').send('Raw file not found on this server.');
     res.type('application/json').set('Content-Disposition', `attachment; filename="${path.basename(file)}"`).sendFile(file);
   });
 
@@ -239,6 +243,6 @@ export function createApp() {
 
 export function startServer(port = Number(process.env.PORT || 3000)) {
   const app = createApp();
-  if (process.env.NODE_ENV === 'production' && !process.env.ADMIN_TOKEN) console.warn('WARNING: ADMIN_TOKEN is not set. /campaigns, /reports and /api/runs are open to anyone.');
+  if (process.env.NODE_ENV === 'production' && !process.env.ADMIN_TOKEN) console.warn('WARNING: ADMIN_TOKEN is not set: /campaigns, /reports and /api/runs are locked (503) until it is.');
   return app.listen(port, '0.0.0.0', () => console.log(`Growth Engine listening on http://localhost:${port}`));
 }
