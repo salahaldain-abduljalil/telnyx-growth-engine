@@ -35,7 +35,7 @@ export async function* streamLive(p, prompt) {
       stream: true,
       stream_options: { include_usage: true }, // ask for exact token usage in the final chunk
       temperature: TEMPERATURE,
-      max_tokens: MAX_TOKENS,
+      max_tokens: p.maxTokens ?? MAX_TOKENS,
     }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });

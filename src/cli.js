@@ -4,6 +4,7 @@
 //                       [--retry-failed] [--fresh] [--interrupt-after N] [--limit N] [--iterations N]
 //                       [--no-campaign] [--llm] [--base-url <url>]
 //   node src/cli.js campaign <slug> [--mock] [--llm] [--base-url <url>]
+//   node src/cli.js serve [--port 3000]
 //   node src/cli.js list
 //   node src/cli.js report <slug>
 import fs from 'node:fs';
@@ -22,7 +23,7 @@ const { positionals, values: v } = parseArgs({
   options: {
     model: { type: 'string' }, comp1: { type: 'string' }, comp2: { type: 'string' },
     mock: { type: 'boolean' }, 'simulate-failure': { type: 'boolean' }, 'retry-failed': { type: 'boolean' },
-    fresh: { type: 'boolean' }, 'no-campaign': { type: 'boolean' }, llm: { type: 'boolean' }, 'base-url': { type: 'string' }, 'interrupt-after': { type: 'string' }, limit: { type: 'string' }, iterations: { type: 'string' },
+    fresh: { type: 'boolean' }, 'no-campaign': { type: 'boolean' }, llm: { type: 'boolean' }, 'base-url': { type: 'string' }, port: { type: 'string' }, 'interrupt-after': { type: 'string' }, limit: { type: 'string' }, iterations: { type: 'string' },
   },
 });
 
@@ -62,6 +63,10 @@ try {
     if (!arg) throw new Error('usage: campaign <slug> [--mock] [--llm]');
     const c = await generateCampaign({ slug: slugify(arg), mock: v.mock, llm: v.llm, baseUrl: v['base-url'] });
     if (c.limitation) console.log(`Note: ${c.limitation}`);
+  } else if (cmd === 'serve') {
+    const { startServer } = await import('./server/app.js');
+    startServer(v.port ? +v.port : undefined);
+    await new Promise(() => {});                       // keep the process alive
   } else if (cmd === 'list') {
     console.table(db.listRuns());
   } else if (cmd === 'report') {

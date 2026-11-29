@@ -68,14 +68,14 @@ const compare = (f, id) => {
 };
 
 // ================================================================= claim guard
-export function checkClaims(text, f) {
+export function checkClaims(text, f, { link = true, max = 280 } = {}) {
   const stripped = text.replaceAll(f.model, '').replaceAll(f.short, '').replace(/\{\{LINK\}\}|https?:\/\/\S+/g, '');
   const bad = (stripped.match(/\d+(?:\.\d+)?/g) || []).filter((n) => !f.allowed.has(n) && !f.allowed.has(String(+n)));
   const len = text.replace('{{LINK}}', 'x'.repeat(23)).length;       // X counts any URL as 23 chars
   const problems = [];
   if (bad.length) problems.push(`unsupported numbers: ${bad.join(', ')}`);
-  if (len > 280) problems.push(`too long (${len}/280)`);
-  if (!text.includes('{{LINK}}')) problems.push('missing {{LINK}}');
+  if (len > max) problems.push(`too long (${len}/${max})`);
+  if (link && !text.includes('{{LINK}}')) problems.push('missing {{LINK}}');
   return { ok: !problems.length, problems };
 }
 
@@ -212,6 +212,44 @@ export async function discoverConversations(f, { mock, limit = 10, minScore = 0.
   return { conversations: qualified, limitation, source };
 }
 
+
+// ================================================================= landing page copy (headline + summary)
+const WIN_PHRASE = { ttft: 'fastest first token', tail: 'lowest p95 latency', tps: 'highest output speed', cost: 'lowest cost per 1M tokens' };
+const LANDING_IDS = ['ttft', 'tail', 'tps', 'cost'];
+
+/** Deterministic copy tailored to the wins. Always claim-safe; used as the fallback for the LLM version. */
+export function templateLanding(f) {
+  const done = LANDING_IDS.filter((id) => f.metrics[id].complete);
+  const wins = done.filter((id) => f.metrics[id].rank === 1);
+  const losses = done.filter((id) => f.metrics[id].rank !== 1);
+  const n = f.cfg.prompts * f.cfg.iterations;
+  const headline = wins.length
+    ? `${f.short} on Telnyx: ${wins.slice(0, 2).map((id) => WIN_PHRASE[id]).join(' and ')}`
+    : `${f.short} on Telnyx: the full benchmark, unfiltered`;
+  const parts = [`We ran ${n} streamed requests per provider (${f.cfg.prompts} prompts × ${f.cfg.iterations} runs) against Telnyx and two other inference providers.`];
+  if (f.metrics.ttft.complete) parts.push(`Median time to first token: ${f.metrics.ttft.order.map((k) => `${f.labels[k]} ${fv(f.metrics.ttft, f.metrics.ttft.values[k])}`).join(', ')}.`);
+  if (losses.length) parts.push(`Telnyx is not first on ${losses.map((id) => METRICS[id].name).join(', ')}; every number is below.`);
+  return { headline, summary: parts.join(' '), generator: 'template' };
+}
+
+const SYSTEM_LANDING = `You write landing page copy for a developer-tools company. Audience: skeptical engineers.
+Rules: use ONLY numbers from FACTS. No hype words, no emojis. Never claim Telnyx is best on a metric where its telnyx_rank is not 1.
+Headline: max 90 characters. Summary: 2-3 sentences, max 400 characters. Output JSON only: {"headline":"...","summary":"..."}`;
+
+export async function buildLanding(f, { llm = false, model, log = console.log } = {}) {
+  const fallback = templateLanding(f);
+  if (!llm) return fallback;
+  try {
+    const facts = Object.fromEntries(Object.entries(f.metrics).filter(([, m]) => m.complete).map(([id, m]) => [id, { metric: m.name, values: Object.fromEntries(m.order.map((k) => [f.labels[k], fv(m, m.values[k])])), telnyx_rank: m.rank }]));
+    const r = await llmJson({ model, system: SYSTEM_LANDING, user: `MODEL: ${f.short}\nFACTS: ${JSON.stringify(facts)}` });
+    const h = r.headline ? checkClaims(r.headline, f, { link: false, max: 90 }) : { ok: false, problems: ['empty headline'] };
+    const s = r.summary ? checkClaims(r.summary, f, { link: false, max: 420 }) : { ok: false, problems: ['empty summary'] };
+    if (h.ok && s.ok) return { headline: r.headline, summary: r.summary, generator: 'llm' };
+    log(`  rejected LLM landing copy: ${[...h.problems, ...s.problems].join('; ')} -> template`);
+  } catch (e) { log(`  LLM landing copy unavailable (${e.message}); using template.`); }
+  return fallback;
+}
+
 // ================================================================= tracking codes
 export function newTrackingCode() {
   return crypto.randomBytes(6).toString('base64url').replace(/[-_]/g, 'x').slice(0, 8).toLowerCase();
@@ -272,7 +310,8 @@ export async function generateCampaign({ slug, mock = false, llm = false, baseUr
 
   // ---- 3. persist: graphic, campaign row, items with unique tracking codes
   const png = writeBenchmarkPng(slug, JSON.parse(run.summary), { model: run.model, source: run.source, prompts: f.cfg.prompts, iterations: f.cfg.iterations, url: `${base.replace(/^https?:\/\//, '')}/models/${slug}` });
-  const campaignId = store.createCampaign({ slug, run_id: run.id, source: run.source, generator: useLlm ? `llm:${copyModel}` : 'template', limitation, base_url: base, png_path: png });
+  const landing = await buildLanding(f, { llm: useLlm, model: copyModel, log });
+  const campaignId = store.createCampaign({ slug, run_id: run.id, source: run.source, generator: useLlm ? `llm:${copyModel}` : 'template', limitation, base_url: base, png_path: png, landing: JSON.stringify(landing) });
   for (const it of items) {
     const code = newTrackingCode();
     store.addItem({ campaign_id: campaignId, kind: it.kind, hook: it.hook, generator: it.generator, tracking_code: code, text: it.raw.replace('{{LINK}}', `${base}/t/${code}`), meta: { ...it.meta, tracking_url: `${base}/t/${code}` } });

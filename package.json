@@ -8,10 +8,12 @@
   },
   "scripts": {
     "run:mock": "node src/cli.js run --model demo/model-a --mock",
-    "test": "node src/cli.js run --model demo/model-a --mock --simulate-failure --fresh"
+    "test": "node src/cli.js run --model demo/model-a --mock --simulate-failure --fresh",
+    "start": "node src/cli.js serve"
   },
   "dependencies": {
     "@resvg/resvg-js": "^2.6.2",
-    "better-sqlite3": "^11.5.0"
+    "better-sqlite3": "^11.5.0",
+    "express": "^4.22.3"
   }
 }
