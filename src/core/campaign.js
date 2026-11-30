@@ -13,6 +13,15 @@ import { CONVERSATIONS_FILE } from '../config/paths.js';
 const shortModel = (m) => m.split('/').pop();
 const BASELINE_NUMBERS = ['1', '3', '20', '50', '60', '95', '180']; // p50 / p95 / 1M / method numbers
 
+// ================================================================= noise + wording guards
+// A gap smaller than this (% of the larger value) between Telnyx and the closest competitor is treated as run-to-run
+// noise: we say "too close to call" instead of claiming a lead or a deficit. Defaults come from a calibration run where
+// two providers served the SAME model (p50 TTFT differed ~14%, p95 E2E ~4%, tok/s ~0.5%). Re-measure on the real run.
+const NOISE_PCT = { ttft: 15, tail: 5, tps: 2, code: 3, cost: 0 };
+
+// Qualitative claims we cannot back with a number. The number guard cannot see these, so they are rejected by wording.
+const BANNED = [/verified/i, /industry[- ]leading/i, /\bbest\b/i, /standard benchmarks?/i, /state[- ]of[- ]the[- ]art/i, /guarantee/i, /unmatched/i, /low[- ]latency/i];
+
 // ================================================================= facts (all numbers originate here)
 const METRICS = {
   ttft:  { key: 'ttft_p50_ms', lower: true,  unit: 'ms',    name: 'p50 time to first token' },
@@ -38,7 +47,16 @@ export function computeFacts(run) {
     // A comparison is only valid if every provider has a value (e.g. all prices known).
     const complete = keys.every((k) => values[k] != null);
     const sorted = complete ? [...keys].sort((a, b) => (m.lower ? values[a] - values[b] : values[b] - values[a])) : [];
-    metrics[id] = { ...m, values, complete, order: sorted, rank: sorted.indexOf('telnyx') + 1 || null };
+    // Gap to the closest competitor, and whether it is inside the noise floor for this metric.
+    const others = keys.filter((k) => k !== 'telnyx');
+    let gap = null, tied = false;
+    if (complete && others.length) {
+      const t = values.telnyx;
+      const best = others.reduce((b, k) => ((m.lower ? values[k] < values[b] : values[k] > values[b]) ? k : b), others[0]);
+      gap = (Math.abs(t - values[best]) / (Math.max(Math.abs(t), Math.abs(values[best])) || 1)) * 100;
+      tied = gap < NOISE_PCT[id];
+    }
+    metrics[id] = { ...m, values, complete, order: sorted, rank: sorted.indexOf('telnyx') + 1 || null, gap_pct: gap, tied };
   }
 
   // Numbers an LLM may legitimately quote: observed values + improvements where Telnyx is actually better.
@@ -69,7 +87,7 @@ const compare = (f, id) => {
 };
 
 // ================================================================= claim guard
-export function checkClaims(text, f, { link = true, max = 280 } = {}) {
+export function checkClaims(text, f, { link = true, max = 280, compare = false, tied = false } = {}) {
   const stripped = text.replaceAll(f.model, '').replaceAll(f.short, '').replace(/\{\{LINK\}\}|https?:\/\/\S+/g, '');
   const bad = (stripped.match(/\d+(?:\.\d+)?/g) || []).filter((n) => !f.allowed.has(n) && !f.allowed.has(String(+n)));
   const len = text.replace('{{LINK}}', 'x'.repeat(23)).length;       // X counts any URL as 23 chars
@@ -77,6 +95,12 @@ export function checkClaims(text, f, { link = true, max = 280 } = {}) {
   if (bad.length) problems.push(`unsupported numbers: ${bad.join(', ')}`);
   if (len > max) problems.push(`too long (${len}/${max})`);
   if (link && !text.includes('{{LINK}}')) problems.push('missing {{LINK}}');
+  const banned = BANNED.filter((re) => re.test(text)).map((re) => re.source);
+  if (banned.length) problems.push(`unsupported wording: ${banned.join(', ')}`);
+  // No cherry-picking: a text that quotes Telnyx must name EVERY competitor, not just the flattering one.
+  if (compare && !f.keys.filter((k) => k !== 'telnyx').every((k) => text.includes(f.labels[k]))) problems.push('does not name every competitor');
+  // Inside the noise floor we must not claim a lead or a deficit ("too close to call" only).
+  if (tied && /\b(not|n't|is|was|ranks?)\s+first\b(?!\s+token)|\b(faster|slower|leads?|leading|trails?|trailing|ahead|behind)\b/i.test(text)) problems.push('claims a lead or deficit inside the noise');
   return { ok: !problems.length, problems };
 }
 
@@ -88,7 +112,12 @@ function templatePost(f, hook) {
     latency: 'First tokens fast.', tail: 'Tail latency is what users actually feel.',
     cost: 'Unit economics matter at scale.', throughput: 'Coding workloads need speed.',
   }[hook.id];
-  const candidates = m.rank === 1
+  const candidates = m.tied
+    ? [
+        `Too close to call, ${f.short}, ${compare(f, hook.metric)}. The gaps are within our measured run-to-run noise. Method + raw data: {{LINK}}`,
+        `${f.short} ${compare(f, hook.metric)}. Too close to call at this sample size. Raw data: {{LINK}}`,
+      ]
+    : m.rank === 1
     ? [
         `${lead} ${f.short}, ${m.name}: Telnyx ${fv(m, me)} vs ${others.map((k) => `${f.labels[k]} ${fv(m, m.values[k])}`).join(' and ')}. ${n} streamed requests per provider, raw data public. {{LINK}}`,
         `${f.short} ${m.name}: Telnyx ${fv(m, me)}, ${others.map((k) => `${f.labels[k]} ${fv(m, m.values[k])}`).join(', ')}. Method + raw data: {{LINK}}`,
@@ -144,7 +173,8 @@ async function llmJson({ system, user, model }) {
 const SYSTEM = `You write X (Twitter) copy for a developer-tools company. Audience: skeptical engineers.
 Rules: use ONLY numbers from FACTS (never invent, round, or combine them). No hype words, no emojis, no hashtags.
 Each text must be under 270 characters and contain the literal token {{LINK}} exactly once.
-If Telnyx is not first on a metric, say so plainly. Output JSON only.`;
+If Telnyx is not first on a metric, say so plainly. If a metric has within_noise=true, say the providers are too close to call and never claim a lead or a deficit on it.
+Always name EVERY other provider from FACTS together with its value, never only the flattering one. Never write "verified", "best", "industry-leading", "low latency" or similar. Output JSON only.`;
 
 // ================================================================= conversation discovery (authorized sources only)
 const INTENT = ['slow', 'latency', 'laggy', 'ttft', 'time to first token', 'expensive', 'cost', 'pricing', 'rate limit', '429', 'timeout', 'alternative', 'switch', 'benchmark', 'tokens/s', 'throughput', 'which provider', 'which api', 'inference'];
@@ -221,8 +251,9 @@ const LANDING_IDS = ['ttft', 'tail', 'tps', 'cost'];
 /** Deterministic copy tailored to the wins. Always claim-safe; used as the fallback for the LLM version. */
 export function templateLanding(f) {
   const done = LANDING_IDS.filter((id) => f.metrics[id].complete);
-  const wins = done.filter((id) => f.metrics[id].rank === 1);
-  const losses = done.filter((id) => f.metrics[id].rank !== 1);
+  const ties = done.filter((id) => f.metrics[id].tied);
+  const wins = done.filter((id) => f.metrics[id].rank === 1 && !f.metrics[id].tied);
+  const losses = done.filter((id) => f.metrics[id].rank !== 1 && !f.metrics[id].tied);
   const n = f.cfg.prompts * f.cfg.iterations;
   const headline = wins.length
     ? `${f.short} on Telnyx: ${wins.slice(0, 2).map((id) => WIN_PHRASE[id]).join(' and ')}`
@@ -230,21 +261,23 @@ export function templateLanding(f) {
   const parts = [`We ran ${n} streamed requests per provider (${f.cfg.prompts} prompts × ${f.cfg.iterations} runs) against Telnyx and two other inference providers.`];
   if (f.metrics.ttft.complete) parts.push(`Median time to first token: ${f.metrics.ttft.order.map((k) => `${f.labels[k]} ${fv(f.metrics.ttft, f.metrics.ttft.values[k])}`).join(', ')}.`);
   if (losses.length) parts.push(`Telnyx is not first on ${losses.map((id) => METRICS[id].name).join(', ')}; every number is below.`);
+  if (ties.length) parts.push(`On ${ties.map((id) => METRICS[id].name).join(', ')}, Telnyx and the closest competitor are within run-to-run noise.`);
   return { headline, summary: parts.join(' '), generator: 'template' };
 }
 
 const SYSTEM_LANDING = `You write landing page copy for a developer-tools company. Audience: skeptical engineers.
 Rules: use ONLY numbers from FACTS. No hype words, no emojis. Never claim Telnyx is best on a metric where its telnyx_rank is not 1.
+If a metric has within_noise=true, say the providers are too close to call. The summary must name EVERY other provider with its value, never only the flattering one. Never write "verified", "best", "industry-leading", "low latency" or "standard benchmarks".
 Headline: max 90 characters. Summary: 2-3 sentences, max 400 characters. Output JSON only: {"headline":"...","summary":"..."}`;
 
 export async function buildLanding(f, { llm = false, model, log = console.log } = {}) {
   const fallback = templateLanding(f);
   if (!llm) return fallback;
   try {
-    const facts = Object.fromEntries(Object.entries(f.metrics).filter(([, m]) => m.complete).map(([id, m]) => [id, { metric: m.name, values: Object.fromEntries(m.order.map((k) => [f.labels[k], fv(m, m.values[k])])), telnyx_rank: m.rank }]));
+    const facts = Object.fromEntries(Object.entries(f.metrics).filter(([, m]) => m.complete).map(([id, m]) => [id, { metric: m.name, values: Object.fromEntries(m.order.map((k) => [f.labels[k], fv(m, m.values[k])])), telnyx_rank: m.rank, within_noise: m.tied }]));
     const r = await llmJson({ model, system: SYSTEM_LANDING, user: `MODEL: ${f.short}\nFACTS: ${JSON.stringify(facts)}` });
     const h = r.headline ? checkClaims(r.headline, f, { link: false, max: 90 }) : { ok: false, problems: ['empty headline'] };
-    const s = r.summary ? checkClaims(r.summary, f, { link: false, max: 420 }) : { ok: false, problems: ['empty summary'] };
+    const s = r.summary ? checkClaims(r.summary, f, { link: false, max: 420, compare: true }) : { ok: false, problems: ['empty summary'] };
     if (h.ok && s.ok) return { headline: r.headline, summary: r.summary, generator: 'llm' };
     log(`  rejected LLM landing copy: ${[...h.problems, ...s.problems].join('; ')} -> template`);
   } catch (e) { log(`  LLM landing copy unavailable (${e.message}); using template.`); }
@@ -273,7 +306,7 @@ export async function generateCampaign({ slug, mock = false, llm = false, baseUr
   const f = computeFacts(run);
   const useLlm = llm && !!process.env.TELNYX_API_KEY;
   const copyModel = process.env.CAMPAIGN_MODEL || run.model;
-  const factsForLlm = Object.fromEntries(Object.entries(f.metrics).filter(([, m]) => m.complete).map(([id, m]) => [id, { metric: m.name, values: Object.fromEntries(m.order.map((k) => [f.labels[k], fv(m, m.values[k])])), telnyx_rank: m.rank }]));
+  const factsForLlm = Object.fromEntries(Object.entries(f.metrics).filter(([, m]) => m.complete).map(([id, m]) => [id, { metric: m.name, values: Object.fromEntries(m.order.map((k) => [f.labels[k], fv(m, m.values[k])])), telnyx_rank: m.rank, within_noise: m.tied }]));
 
   // ---- 1. posts
   const hooks = HOOKS(f);
@@ -288,8 +321,12 @@ export async function generateCampaign({ slug, mock = false, llm = false, baseUr
   const items = [];
   for (const h of hooks) {
     let text = llmPosts[h.id], gen = 'llm';
-    const check = text ? checkClaims(text, f) : { ok: false, problems: ['no llm output'] };
-    if (!check.ok) { if (text) log(`  rejected LLM post "${h.id}": ${check.problems.join('; ')} -> template`); text = templatePost(f, h); gen = 'template'; }
+    const check = text ? checkClaims(text, f, { compare: true, tied: f.metrics[h.metric].tied }) : { ok: false, problems: ['no llm output'] };
+    if (!check.ok) {
+      if (text) log(`  rejected LLM post "${h.id}": ${check.problems.join('; ')} -> template`);
+      else if (useLlm) log(`  LLM returned no text for post "${h.id}" -> template`);
+      text = templatePost(f, h); gen = 'template';
+    }
     items.push({ kind: 'post', hook: h.id, raw: text, generator: gen, meta: { angle: h.angle, metric: h.metric, telnyx_rank: f.metrics[h.metric].rank, media: h.id === 'latency' ? 'benchmark.png' : null } });
   }
 
@@ -304,8 +341,12 @@ export async function generateCampaign({ slug, mock = false, llm = false, baseUr
   }
   conversations.forEach((c, i) => {
     let text = llmReplies[i], gen = 'llm', metric = null;
-    const check = text ? checkClaims(text, f) : { ok: false };
-    if (!check.ok) { const t = templateReply(f, c); text = t.text; metric = t.metric; gen = 'template'; }
+    const check = text ? checkClaims(text, f, { compare: true }) : { ok: false, problems: [] };
+    if (!check.ok) {
+      if (text) log(`  rejected LLM reply #${i + 1}: ${check.problems.join('; ')} -> template`);
+      else if (useLlm) log(`  LLM returned no text for reply #${i + 1} -> template`);
+      const t = templateReply(f, c); text = t.text; metric = t.metric; gen = 'template';
+    }
     items.push({ kind: 'reply', hook: null, raw: text, generator: gen, meta: { conversation_url: c.url, author: c.author, conversation_text: c.text, score: c.score, breakdown: c.breakdown, metric, mock: !!c.mock, discovery_source: discoverySource } });
   });
 

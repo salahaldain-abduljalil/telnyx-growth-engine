@@ -9,10 +9,11 @@ http.createServer((req, res) => {
     if (b.stream === false) {                                         // campaign copy (JSON), with deliberate bad outputs
       const user = b.messages?.[1]?.content || '';
       const content = user.includes('CONVERSATIONS')
-        ? { replies: [{ id: 0, text: 'Totally fair question. Public methodology and raw results here (Telnyx): {{LINK}}' }, { id: 1, text: 'Telnyx is 63% faster than everyone! {{LINK}}' }] }
+        ? { replies: [{ id: 0, text: 'Totally fair question. Public methodology and raw results comparing Telnyx with Competitor A and Competitor B (Telnyx here): {{LINK}}' }, { id: 1, text: 'Telnyx is 63% faster than everyone! {{LINK}}' }] }
         : { posts: [
             { hook: 'latency', text: 'Telnyx is 47% faster on first token. {{LINK}}' },                       // invented number -> must be rejected
-            { hook: 'cost', text: 'Price per token is a feature, not a footnote. Method and raw data: {{LINK}}' }, // no numbers -> accepted
+            { hook: 'cost', text: 'Price per token is a feature, not a footnote. See how Telnyx compares with Competitor A and Competitor B: {{LINK}}' }, // no numbers, names competitors -> accepted
+            { hook: 'tail', text: 'Telnyx is verified as the best provider. {{LINK}}' },                    // banned wording + no competitor -> rejected
             { hook: 'throughput', text: 'x'.repeat(300) + ' {{LINK}}' },                                         // too long -> rejected
           ] };
       res.writeHead(200, { 'content-type': 'application/json' });
