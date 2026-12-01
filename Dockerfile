@@ -8,6 +8,8 @@ RUN npm ci --omit=dev
 
 COPY src ./src
 COPY assets ./assets
+# Snapshot restored automatically when the data disk is empty (see src/core/seed.js)
+COPY seed ./seed
 
 # All writable state (SQLite, raw benchmark JSON) lives in /data. MOUNT A PERSISTENT VOLUME HERE.
 ENV NODE_ENV=production DATA_DIR=/data PORT=8080

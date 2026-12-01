@@ -5,6 +5,7 @@
 //                       [--no-campaign] [--llm] [--base-url <url>]
 //   node src/cli.js campaign <slug> [--mock] [--llm] [--base-url <url>]
 //   node src/cli.js serve [--port 3000]
+//   node src/cli.js snapshot        (save DATA_DIR into ./seed, restored automatically on an empty disk)
 //   node src/cli.js list
 //   node src/cli.js report <slug>
 import fs from 'node:fs';
@@ -67,6 +68,9 @@ try {
     const { startServer } = await import('./server/app.js');
     startServer(v.port ? +v.port : undefined);
     await new Promise(() => {});                       // keep the process alive
+  } else if (cmd === 'snapshot') {
+    const { snapshot } = await import('./core/seed.js');
+    console.log(`Snapshot saved to ${await snapshot(db.db)}/ - commit it to restore this data on an empty disk.`);
   } else if (cmd === 'list') {
     console.table(db.listRuns());
   } else if (cmd === 'report') {

@@ -4,6 +4,9 @@ import Database from 'better-sqlite3';
 import fs from 'node:fs';
 import path from 'node:path';
 import { DB_PATH } from '../config/paths.js';
+import { restoreSeed } from './seed.js';
+
+restoreSeed();                                   // no-op unless the data dir is empty and ./seed exists
 
 fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 
