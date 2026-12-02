@@ -28,7 +28,7 @@ jobs:
       - name: Ship
         run: |
           mkdir -p /tmp/deploy
-          cp -r index.js package.json package-lock.json func.toml src assets /tmp/deploy/
+          cp -r index.js package.json package-lock.json func.toml src assets seed /tmp/deploy/
           find /tmp/deploy -name '.*' -not -name '.' -exec rm -rf {} + 2>/dev/null || true
           cd /tmp/deploy
           find . -type f | sort

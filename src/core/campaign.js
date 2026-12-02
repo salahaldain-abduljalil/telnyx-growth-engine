@@ -87,7 +87,7 @@ const compare = (f, id) => {
 };
 
 // ================================================================= claim guard
-export function checkClaims(text, f, { link = true, max = 280, compare = false, tied = false } = {}) {
+export function checkClaims(text, f, { link = true, max = 280, compare = false, tied = false, disclose = false } = {}) {
   const stripped = text.replaceAll(f.model, '').replaceAll(f.short, '').replace(/\{\{LINK\}\}|https?:\/\/\S+/g, '');
   const bad = (stripped.match(/\d+(?:\.\d+)?/g) || []).filter((n) => !f.allowed.has(n) && !f.allowed.has(String(+n)));
   const len = text.replace('{{LINK}}', 'x'.repeat(23)).length;       // X counts any URL as 23 chars
@@ -99,6 +99,8 @@ export function checkClaims(text, f, { link = true, max = 280, compare = false, 
   if (banned.length) problems.push(`unsupported wording: ${banned.join(', ')}`);
   // No cherry-picking: a text that quotes Telnyx must name EVERY competitor, not just the flattering one.
   if (compare && !f.keys.filter((k) => k !== 'telnyx').every((k) => text.includes(f.labels[k]))) problems.push('does not name every competitor');
+  // Replies go to people who did not ask for a vendor: the author must be identified as Telnyx.
+  if (disclose && !/(we'?re|we are|i'?m|i am)\s+(with\s+|at\s+|from\s+)?telnyx|telnyx here/i.test(text)) problems.push('does not disclose that the author is Telnyx');
   // Inside the noise floor we must not claim a lead or a deficit ("too close to call" only).
   if (tied && /\b(not|n't|is|was|ranks?)\s+first\b(?!\s+token)|\b(faster|slower|leads?|leading|trails?|trailing|ahead|behind)\b/i.test(text)) problems.push('claims a lead or deficit inside the noise');
   return { ok: !problems.length, problems };
@@ -108,6 +110,7 @@ export function checkClaims(text, f, { link = true, max = 280, compare = false, 
 function templatePost(f, hook) {
   const m = f.metrics[hook.metric], me = m.values.telnyx, others = m.order.filter((k) => k !== 'telnyx');
   const n = f.cfg.prompts * f.cfg.iterations;
+  const leads = Object.values(f.metrics).some((x) => x.complete && x.rank === 1 && !x.tied);   // does Telnyx lead anywhere?
   const lead = {
     latency: 'First tokens fast.', tail: 'Tail latency is what users actually feel.',
     cost: 'Unit economics matter at scale.', throughput: 'Coding workloads need speed.',
@@ -122,9 +125,14 @@ function templatePost(f, hook) {
         `${lead} ${f.short}, ${m.name}: Telnyx ${fv(m, me)} vs ${others.map((k) => `${f.labels[k]} ${fv(m, m.values[k])}`).join(' and ')}. ${n} streamed requests per provider, raw data public. {{LINK}}`,
         `${f.short} ${m.name}: Telnyx ${fv(m, me)}, ${others.map((k) => `${f.labels[k]} ${fv(m, m.values[k])}`).join(', ')}. Method + raw data: {{LINK}}`,
       ]
-    : [
+    : leads
+    ? [
         `Honest result, ${f.short}, ${compare(f, hook.metric)}. Telnyx is not first here. Full results, including where we do lead: {{LINK}}`,
         `${f.short} ${compare(f, hook.metric)}. Full results, incl. where we don't lead: {{LINK}}`,
+      ]
+    : [   // Telnyx leads nowhere in this run: never hint at a win that does not exist.
+        `Honest result, ${f.short}, ${compare(f, hook.metric)}. Telnyx is not first here. Method and raw data, nothing filtered: {{LINK}}`,
+        `${f.short} ${compare(f, hook.metric)}. Full method and raw data, unfiltered: {{LINK}}`,
       ];
   return candidates.find((t) => checkClaims(t, f).ok) || `${f.short} benchmark: full method and raw data, no cherry-picking: {{LINK}}`;
 }
@@ -138,15 +146,19 @@ const REPLY_TOPICS = [
   { re: /ttft|first token|laggy|latency|voice|slow/, lead: () => 'On latency:', metric: 'ttft' },
 ];
 
-function templateReply(f, convo) {
+/** `used` holds texts already chosen for this campaign, so two replies never come out identical. */
+function templateReply(f, convo, used = new Set()) {
   const t = convo.text.toLowerCase();
   const topic = REPLY_TOPICS.find((x) => x.re.test(t) && f.metrics[x.metric].complete) || { lead: () => 'Relevant data point:', metric: 'ttft' };
   const id = topic.metric, lead = topic.lead(f);
   const candidates = [
     `${lead} ${f.short}, ${compare(f, id)}. Method + raw results, if useful (we're Telnyx): {{LINK}}`,
     `${lead} ${compare(f, id)}. Raw data (Telnyx here): {{LINK}}`,
-  ];
-  return { text: candidates.find((x) => checkClaims(x, f).ok) || `Public benchmark data for ${f.short}, method + raw results (Telnyx here): {{LINK}}`, metric: id };
+    `${lead} Our measurements for ${f.short} (we're Telnyx), ${compare(f, id)}. Method is public: {{LINK}}`,
+    `For what it's worth, ${f.short} measured by us, ${compare(f, id)}. We're Telnyx; method and raw data: {{LINK}}`,
+  ].filter((x) => checkClaims(x, f, { disclose: true }).ok);
+  const text = candidates.find((x) => !used.has(x)) || candidates[0] || `Public benchmark data for ${f.short}, method + raw results (Telnyx here): {{LINK}}`;
+  return { text, metric: id };
 }
 
 // ================================================================= LLM (Telnyx Inference, non-streaming JSON)
@@ -340,14 +352,16 @@ export async function generateCampaign({ slug, mock = false, llm = false, baseUr
       llmReplies = Object.fromEntries((r.replies || []).map((p) => [p.id, p.text]));
     } catch (e) { log(`  LLM replies unavailable (${e.message}); using templates.`); }
   }
+  const usedReplies = new Set();
   conversations.forEach((c, i) => {
     let text = llmReplies[i], gen = 'llm', metric = null;
-    const check = text ? checkClaims(text, f, { compare: true }) : { ok: false, problems: [] };
-    if (!check.ok) {
-      if (text) log(`  rejected LLM reply #${i + 1}: ${check.problems.join('; ')} -> template`);
+    const check = text ? checkClaims(text, f, { compare: true, disclose: true }) : { ok: false, problems: [] };
+    if (!check.ok || usedReplies.has(text)) {
+      if (text) log(`  rejected LLM reply #${i + 1}: ${check.problems.join('; ') || 'duplicate'} -> template`);
       else if (useLlm) log(`  LLM returned no text for reply #${i + 1} -> template`);
-      const t = templateReply(f, c); text = t.text; metric = t.metric; gen = 'template';
+      const t = templateReply(f, c, usedReplies); text = t.text; metric = t.metric; gen = 'template';
     }
+    usedReplies.add(text);
     items.push({ kind: 'reply', hook: null, raw: text, generator: gen, meta: { conversation_url: c.url, author: c.author, conversation_text: c.text, score: c.score, breakdown: c.breakdown, metric, mock: !!c.mock, discovery_source: discoverySource } });
   });
 
