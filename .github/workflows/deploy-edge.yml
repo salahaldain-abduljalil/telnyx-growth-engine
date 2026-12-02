@@ -26,4 +26,10 @@ jobs:
           TELNYX_API_KEY: ${{ secrets.TELNYX_API_KEY }}
         run: telnyx-edge auth api-key set "$TELNYX_API_KEY"
       - name: Ship
-        run: telnyx-edge ship --timeout 15m
+        run: |
+          mkdir -p /tmp/deploy
+          cp -r index.js package.json package-lock.json func.toml src assets /tmp/deploy/
+          find /tmp/deploy -name '.*' -not -name '.' -exec rm -rf {} + 2>/dev/null || true
+          cd /tmp/deploy
+          find . -type f | sort
+          telnyx-edge ship --timeout 15m
