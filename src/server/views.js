@@ -101,7 +101,7 @@ ${mockBanner(run.source)}
 </section>
 
 <section id="benchmark" class="max-w-6xl mx-auto px-5 pt-16">
-  <h2 class="font-display text-2xl font-semibold text-white">How the three providers compare</h2>
+  <h2 class="font-display text-2xl font-semibold text-white">How the ${keys.length === 2 ? 'two' : keys.length === 3 ? 'three' : keys.length} providers compare</h2>
   <p class="text-mute mt-2 max-w-2xl">Same prompts, same settings, same time window. Every provider appears in every chart, including the ones where Telnyx is not first.</p>
   <div class="grid md:grid-cols-2 gap-5 mt-7">
     <figure class="bg-panel border border-line rounded-xl p-5"><figcaption class="text-sm text-slate-300 mb-3">End-to-end latency, p50 and p95 (ms, lower is better)</figcaption><canvas id="c-e2e" height="190"></canvas></figure>

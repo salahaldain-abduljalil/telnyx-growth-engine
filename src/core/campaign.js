@@ -259,7 +259,7 @@ export function templateLanding(f) {
   const headline = wins.length
     ? `${f.short} on Telnyx: ${wins.slice(0, 2).map((id) => WIN_PHRASE[id]).join(' and ')}`
     : `${f.short} on Telnyx: the full benchmark, unfiltered`;
-  const parts = [`We ran ${n} streamed requests per provider (${f.cfg.prompts} prompts × ${f.cfg.iterations} runs) against Telnyx and two other inference providers.`];
+  const parts = [`We ran ${n} streamed requests per provider (${f.cfg.prompts} prompts × ${f.cfg.iterations} runs) against Telnyx and ${f.keys.length - 1 === 1 ? 'one other inference provider' : `${f.keys.length - 1} other inference providers`}.`];
   if (f.metrics.ttft.complete) parts.push(`Median time to first token: ${f.metrics.ttft.order.map((k) => `${f.labels[k]} ${fv(f.metrics.ttft, f.metrics.ttft.values[k])}`).join(', ')}.`);
   if (losses.length) parts.push(`Telnyx is not first on ${losses.map((id) => METRICS[id].name).join(', ')}; every number is below.`);
   if (ties.length) parts.push(`On ${ties.map((id) => METRICS[id].name).join(', ')}, Telnyx and the closest competitor are within run-to-run noise.`);
