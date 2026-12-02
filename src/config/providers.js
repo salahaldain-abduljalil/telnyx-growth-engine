@@ -42,9 +42,9 @@ export function buildProviders({ model, comp1, comp2, mock = false }) {
   }
 
   const providers = [
-    { key: 'telnyx', label: 'Telnyx', model, baseUrl: e.TELNYX_BASE_URL || 'https://api.telnyx.com/v2/ai/openai', apiKey: e.TELNYX_API_KEY, envs: ['TELNYX_API_KEY'], prefix: 'TELNYX' },
-    { key: 'comp1', label: e.COMP1_NAME || 'Competitor A', model: comp1 || e.COMP1_MODEL, baseUrl: e.COMP1_BASE_URL, apiKey: e.COMP1_API_KEY, envs: ['COMP1_BASE_URL', 'COMP1_API_KEY', 'COMP1_MODEL or --comp1'], prefix: 'COMP1' },
-    { key: 'comp2', label: e.COMP2_NAME || 'Competitor B', model: comp2 || e.COMP2_MODEL, baseUrl: e.COMP2_BASE_URL, apiKey: e.COMP2_API_KEY, envs: ['COMP2_BASE_URL', 'COMP2_API_KEY', 'COMP2_MODEL or --comp2'], prefix: 'COMP2' },
+    { key: 'telnyx', label: 'Telnyx', model, baseUrl: e.TELNYX_BASE_URL || 'https://api.telnyx.com/v2/ai/openai', apiKey: e.TELNYX_API_KEY, envs: ['TELNYX_API_KEY'], prefix: 'TELNYX', serviceTier: e.TELNYX_SERVICE_TIER || undefined },
+    { key: 'comp1', label: e.COMP1_NAME || 'Competitor A', model: comp1 || e.COMP1_MODEL, baseUrl: e.COMP1_BASE_URL, apiKey: e.COMP1_API_KEY, envs: ['COMP1_BASE_URL', 'COMP1_API_KEY', 'COMP1_MODEL or --comp1'], prefix: 'COMP1', serviceTier: e.COMP1_SERVICE_TIER || undefined },
+    { key: 'comp2', label: e.COMP2_NAME || 'Competitor B', model: comp2 || e.COMP2_MODEL, baseUrl: e.COMP2_BASE_URL, apiKey: e.COMP2_API_KEY, envs: ['COMP2_BASE_URL', 'COMP2_API_KEY', 'COMP2_MODEL or --comp2'], prefix: 'COMP2', serviceTier: e.COMP2_SERVICE_TIER || undefined },
   ];
 
   const missing = providers.filter((p) => !p.apiKey || !p.baseUrl || !p.model).map((p) => `${p.label}: need ${p.envs.join(', ')}`);
@@ -54,4 +54,4 @@ export function buildProviders({ model, comp1, comp2, mock = false }) {
 }
 
 /** Provider info that is safe to persist / publish (no keys). */
-export const publicProvider = ({ key, label, model, baseUrl, price }) => ({ key, label, model, baseUrl: baseUrl || null, price });
+export const publicProvider = ({ key, label, model, baseUrl, price, serviceTier }) => ({ key, label, model, baseUrl: baseUrl || null, price, ...(serviceTier ? { service_tier: serviceTier } : {}) });

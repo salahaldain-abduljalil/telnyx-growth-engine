@@ -16,6 +16,7 @@ import { RAW_DIR } from '../config/paths.js';
 const COOKIE_DAYS = 7;
 const PLAYGROUND_MAX_TOKENS = 300;
 const PLAYGROUND_MAX_PROMPT = 1000;
+const telnyxTier = () => process.env.TELNYX_SERVICE_TIER || undefined;   // some Telnyx models only accept a non-default service tier
 const telnyxBase = () => (process.env.TELNYX_BASE_URL || 'https://api.telnyx.com/v2/ai/openai').replace(/\/+$/, '');
 const publicBase = (req) => (process.env.BASE_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
 
@@ -112,12 +113,12 @@ export function createApp() {
     const m = model(req.params.slug); if (!m) return missing(res, req.params.slug);
     const landing = m.campaign?.landing ? JSON.parse(m.campaign.landing) : templateLanding(computeFacts(m.run));
     track(req, res, m.run.slug, 'page_view');
-    res.send(V.landingPage({ slug: m.run.slug, run: m.run, summary: m.summary, cfg: m.cfg, landing, curl: V.curlSnippet({ model: m.run.model, baseUrl: telnyxBase() }), starter: V.starterApp({ model: m.run.model, baseUrl: telnyxBase() }) }));
+    res.send(V.landingPage({ slug: m.run.slug, run: m.run, summary: m.summary, cfg: m.cfg, landing, curl: V.curlSnippet({ model: m.run.model, baseUrl: telnyxBase(), serviceTier: telnyxTier() }), starter: V.starterApp({ model: m.run.model, baseUrl: telnyxBase(), serviceTier: telnyxTier() }) }));
   });
 
   app.get('/models/:slug/starter.js', (req, res) => {
     const m = model(req.params.slug); if (!m) return missing(res, req.params.slug);
-    res.type('application/javascript').set('Content-Disposition', 'attachment; filename="starter.js"').send(V.starterApp({ model: m.run.model, baseUrl: telnyxBase() }));
+    res.type('application/javascript').set('Content-Disposition', 'attachment; filename="starter.js"').send(V.starterApp({ model: m.run.model, baseUrl: telnyxBase(), serviceTier: telnyxTier() }));
   });
 
   app.get('/raw/:slug', (req, res) => {
@@ -163,7 +164,7 @@ export function createApp() {
     track(req, res, slug, 'playground_use');
     const live = !!process.env.TELNYX_API_KEY && (m.run.source === 'live' || process.env.PLAYGROUND_LIVE === '1');
     const provider = live
-      ? { key: 'telnyx', model: m.run.model, baseUrl: telnyxBase(), apiKey: process.env.TELNYX_API_KEY, maxTokens: PLAYGROUND_MAX_TOKENS }
+      ? { key: 'telnyx', model: m.run.model, baseUrl: telnyxBase(), apiKey: process.env.TELNYX_API_KEY, maxTokens: PLAYGROUND_MAX_TOKENS, serviceTier: telnyxTier() }
       : { key: 'telnyx', model: m.run.model, mock: { ttft: 190, tps: 95 } };
 
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });

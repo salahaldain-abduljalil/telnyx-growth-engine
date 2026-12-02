@@ -308,7 +308,7 @@ document.getElementById('clr').onclick=function(){act(this,'/api/reports/'+SLUG+
 }
 
 // ------------------------------------------------------------------ downloadable starter app
-export function starterApp({ model, baseUrl }) {
+export function starterApp({ model, baseUrl, serviceTier }) {
   return [
     `// Telnyx Inference starter, streaming chat completion with ${model.replace(/[\r\n]/g, ' ')}`,
     '// Run:  TELNYX_API_KEY=your_key node starter.js "your prompt"   (Node 18+)',
@@ -320,7 +320,7 @@ export function starterApp({ model, baseUrl }) {
     'const res = await fetch(API_URL, {',
     '  method: "POST",',
     '  headers: { "Content-Type": "application/json", Authorization: "Bearer " + process.env.TELNYX_API_KEY },',
-    '  body: JSON.stringify({ model: MODEL, stream: true, max_tokens: 300, messages: [{ role: "user", content: prompt }] }),',
+    '  body: JSON.stringify({ model: MODEL, stream: true, max_tokens: 300,' + (serviceTier ? ` service_tier: ${JSON.stringify(serviceTier)},` : '') + ' messages: [{ role: "user", content: prompt }] }),',
     '});',
     'if (!res.ok) { console.error(res.status, await res.text()); process.exit(1); }',
     '',
@@ -343,9 +343,9 @@ export function starterApp({ model, baseUrl }) {
   ].join('\n');
 }
 
-export const curlSnippet = ({ model, baseUrl }) => [
+export const curlSnippet = ({ model, baseUrl, serviceTier }) => [
   `curl -N ${baseUrl}/chat/completions \\`,
   '  -H "Authorization: Bearer $TELNYX_API_KEY" \\',
   '  -H "Content-Type: application/json" \\',
-  `  -d '${JSON.stringify({ model, stream: true, max_tokens: 300, messages: [{ role: 'user', content: 'Write a haiku about low latency.' }] })}'`,
+  `  -d '${JSON.stringify({ model, stream: true, max_tokens: 300, ...(serviceTier ? { service_tier: serviceTier } : {}), messages: [{ role: 'user', content: 'Write a haiku about low latency.' }] })}'`,
 ].join('\n');

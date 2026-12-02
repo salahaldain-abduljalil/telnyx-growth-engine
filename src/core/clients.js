@@ -39,6 +39,7 @@ export async function* streamLive(p, prompt) {
       ...(p.noUsage || process.env.STREAM_USAGE === '0' ? {} : { stream_options: { include_usage: true } }),
       temperature: TEMPERATURE,
       max_tokens: p.maxTokens ?? MAX_TOKENS,
+      ...(p.serviceTier ? { service_tier: p.serviceTier } : {}),   // e.g. Telnyx serves some models only on 'priority'
     }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });

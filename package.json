@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "Benchmark a model -> landing page -> X campaign -> attribution. One command per model.",
   "type": "module",
+  "main": "index.js",
   "engines": {
     "node": ">=20"
   },

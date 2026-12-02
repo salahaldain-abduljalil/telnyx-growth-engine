@@ -152,12 +152,13 @@ function templateReply(f, convo) {
 // ================================================================= LLM (Telnyx Inference, non-streaming JSON)
 async function llmJson({ system, user, model }) {
   const base = (process.env.TELNYX_BASE_URL || 'https://api.telnyx.com/v2/ai/openai').replace(/\/+$/, '');
+  const tier = process.env.CAMPAIGN_MODEL ? process.env.CAMPAIGN_SERVICE_TIER : process.env.TELNYX_SERVICE_TIER;
   for (let attempt = 0; ; attempt++) {
     try {
       const res = await fetch(`${base}/chat/completions`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.TELNYX_API_KEY}` },
-        body: JSON.stringify({ model, stream: false, temperature: 0.7, max_tokens: 1400, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }),
+        body: JSON.stringify({ model, stream: false, temperature: 0.7, max_tokens: 1400, ...(tier ? { service_tier: tier } : {}), messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }),
         signal: AbortSignal.timeout(45_000),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);

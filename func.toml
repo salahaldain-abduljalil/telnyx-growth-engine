@@ -1,0 +1,7 @@
+[edge_compute]
+func_id = "98959e8c-f814-40cd-a0be-ab486c552578"
+func_name = "growth-engine"
+
+# For environment variables and secrets:
+# Use telnyx-edge secrets add <name> <value>
+# Secrets are injected as environment variables into all your functions
