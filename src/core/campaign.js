@@ -251,7 +251,11 @@ export async function discoverConversations(f, { mock, limit = 10, minScore = 0.
   const ranked = candidates.filter((c) => c.url && c.text && !seen.has(c.url) && seen.add(c.url))
     .map((c) => ({ ...c, ...scoreConversation(c, f) })).sort((a, b) => b.score - a.score);
   const qualified = ranked.filter((c) => c.score >= minScore).slice(0, limit);
-  if (!limitation && qualified.length < limit) limitation = `Only ${qualified.length} of ${candidates.length} candidates from ${source} met the minimum relevance score (${minScore}); the rest were off-topic.`;
+  if (!limitation && qualified.length < limit) {
+    limitation = candidates.length > qualified.length
+      ? `Only ${qualified.length} of ${candidates.length} candidates from ${source} met the minimum relevance score (${minScore}); the rest were off-topic. ${limit} replies were requested.`
+      : `Only ${qualified.length} candidate conversations were available from ${source}; ${limit} replies were requested. Add more conversations to the source to reach ${limit}.`;
+  }
   log(`  discovery: ${qualified.length} conversations (${source || 'none'})${limitation ? ` - ${limitation}` : ''}`);
   return { conversations: qualified, limitation, source };
 }
@@ -348,7 +352,7 @@ export async function generateCampaign({ slug, mock = false, llm = false, baseUr
   let llmReplies = {};
   if (useLlm && conversations.length) {
     try {
-      const r = await llmJson({ model: copyModel, system: SYSTEM + '\nReplies must be genuinely helpful to the person, not promotional, and disclose that you are Telnyx.', user: `MODEL: ${f.short}\nFACTS: ${JSON.stringify(factsForLlm)}\nCONVERSATIONS: ${JSON.stringify(conversations.map((c, i) => ({ id: i, text: c.text })))}\nReturn {"replies":[{"id":<number>,"text":"..."}]}` });
+      const r = await llmJson({ model: copyModel, system: SYSTEM + '\nReplies must be genuinely helpful to the person, not promotional. Every reply MUST contain the exact phrase "we\'re Telnyx" and MUST name every other provider from FACTS together with its value (the guard rejects a reply that omits either). Tie the reply to what the person actually wrote and use one metric relevant to it.', user: `MODEL: ${f.short}\nFACTS: ${JSON.stringify(factsForLlm)}\nCONVERSATIONS: ${JSON.stringify(conversations.map((c, i) => ({ id: i, text: c.text })))}\nReturn {"replies":[{"id":<number>,"text":"..."}]}` });
       llmReplies = Object.fromEntries((r.replies || []).map((p) => [p.id, p.text]));
     } catch (e) { log(`  LLM replies unavailable (${e.message}); using templates.`); }
   }

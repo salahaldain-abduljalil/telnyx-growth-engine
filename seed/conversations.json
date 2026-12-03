@@ -1,32 +1,10 @@
 [
-  {
-    "url": "https://x.com/akshay_pachaar/status/2108497955049345102",
-    "author": "akshay_pachaar",
-    "text": "This inference engine runs LLMs 4x faster than llama.cpp: (Qwen3.5-9B at 92 tokens/s vs 23 tokens/s)"
-  },
-  {
-    "url": "https://x.com/daidaijiayu/status/2118235653725159464",
-    "author": "daidaijiayu",
-    "text": "small tip on tool latency for gpt-live: in codex voice, we are not putting the agent purely at the back of the voice system to keep latency low"
-  },
-  {
-    "url": "https://x.com/agihouse_org/article/2083269372420980784",
-    "author": "agihouse_org",
-    "text": "Voice Agents Research Brief — The Technical Stack Behind Realtime. Two latency concepts matter throughout: TTFT/TTFA and end-to-end response time."
-  },
-  {
-    "url": "https://x.com/FireworksAI_HQ/status/2057165186776399967",
-    "author": "FireworksAI_HQ",
-    "text": "We ran 720 browser agent tasks. One baseline model produced malformed outputs in ~1 out of every 5 calls, leading to retries while latency stayed stable."
-  },
-  {
-    "url": "https://x.com/AIatMeta/status/1781030627653095541",
-    "author": "AIatMeta",
-    "text": "Llama 3 uses a new tokenizer with a vocabulary of 128k tokens that encodes language much more efficiently and maintains inference efficiency."
-  },
-  {
-    "url": "https://x.com/FireworksAI_HQ/status/1712212563209945210",
-    "author": "FireworksAI_HQ",
-    "text": "Faster and accurate code completion is essential for building production-grade AI-powered coding assistants with low latency."
-  }
+  { "url": "https://x.com/akshay_pachaar/status/2108497955049345102", "author": "akshay_pachaar", "text": "This inference engine runs LLMs 4x faster than llama.cpp: (Qwen3.5-9B at 92 tokens/s vs 23 tokens/s)" },
+  { "url": "https://x.com/daidaijiayu/status/2118235653725159464", "author": "daidaijiayu", "text": "small tip on tool latency for gpt-live: in codex voice, we are not putting the agent purely at the back of the voice system to keep latency low" },
+  { "url": "https://x.com/agihouse_org/article/2083269372420980784", "author": "agihouse_org", "text": "Voice Agents Research Brief — The Technical Stack Behind Realtime. Two latency concepts matter throughout: TTFT/TTFA and end-to-end response time." },
+  { "url": "https://x.com/FireworksAI_HQ/status/2057165186776399967", "author": "FireworksAI_HQ", "text": "We ran 720 browser agent tasks. One baseline model produced malformed outputs in ~1 out of every 5 calls, leading to retries while latency stayed stable." },
+  { "url": "https://x.com/AIatMeta/status/1781030627653095541", "author": "AIatMeta", "text": "Llama 3 uses a new tokenizer with a vocabulary of 128k tokens that encodes language much more efficiently and maintains inference efficiency." },
+  { "url": "https://x.com/FireworksAI_HQ/status/1712212563209945210", "author": "FireworksAI_HQ", "text": "Faster and accurate code completion is essential for building production-grade AI-powered coding assistants with low latency." },
+  { "url": "https://x.com/Oluwaphilemon1/status/2128360863832690781", "author": "Oluwaphilemon1", "text": "Qwen3.8-27B Hits 381 Tokens/s on a Single RTX 3090 using speculative decoding to accelerate token generation without hardware upgrades." },
+  { "url": "https://x.com/hyperbolic_labs/status/1917283791485428205", "author": "hyperbolic_labs", "text": "If an organization wants to deploy a large model (Llama-65B or larger) serving multiple users with low latency, vLLM and SGLang excel at real-time LLM-powered apps." }
 ]
