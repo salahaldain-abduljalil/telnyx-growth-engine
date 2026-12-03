@@ -30,6 +30,7 @@ export async function* streamLive(p, prompt) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${p.apiKey}` },
     body: JSON.stringify({
+      ...(p.extraBody || {}),   // per-provider extras (<PREFIX>_EXTRA_BODY); the core fields below always win
       model: p.model,
       messages: [{ role: 'user', content: prompt.text }],
       stream: true,

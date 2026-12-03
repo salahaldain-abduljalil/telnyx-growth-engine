@@ -26,6 +26,22 @@ function resolvePrice(prefix, providerKey, model) {
   return PRICING[`${providerKey}:${model}`] || null;
 }
 
+/**
+ * <PREFIX>_EXTRA_BODY: JSON object merged into that provider's request body, e.g. to run both providers in the same mode:
+ *   COMP1_EXTRA_BODY={"chat_template_kwargs":{"enable_thinking":false}}
+ * Recorded with the run (extra_body), so the setting is visible next to the numbers. Core fields (model, messages, stream...) cannot be overridden.
+ */
+function parseExtra(prefix, raw) {
+  if (!raw) return undefined;
+  try {
+    const v = JSON.parse(raw);
+    if (!v || typeof v !== 'object' || Array.isArray(v)) throw new Error('must be a JSON object');
+    return v;
+  } catch (err) {
+    throw new Error(`${prefix}_EXTRA_BODY is not valid JSON object: ${err.message}`);
+  }
+}
+
 const MOCK_PRICE = (i, o) => ({ in: i, out: o, source: 'MOCK pricing - not real, for demo only' });
 
 /**
@@ -45,9 +61,9 @@ export function buildProviders({ model, comp1, comp2, mock = false }) {
   }
 
   const providers = [
-    { key: 'telnyx', label: 'Telnyx', model, baseUrl: e.TELNYX_BASE_URL || 'https://api.telnyx.com/v2/ai/openai', apiKey: e.TELNYX_API_KEY, envs: ['TELNYX_API_KEY'], prefix: 'TELNYX', serviceTier: e.TELNYX_SERVICE_TIER || undefined, notes: e.TELNYX_NOTES || undefined },
-    { key: 'comp1', label: e.COMP1_NAME || 'Competitor A', model: comp1 || e.COMP1_MODEL, baseUrl: e.COMP1_BASE_URL, apiKey: e.COMP1_API_KEY, envs: ['COMP1_BASE_URL', 'COMP1_API_KEY', 'COMP1_MODEL or --comp1'], prefix: 'COMP1', serviceTier: e.COMP1_SERVICE_TIER || undefined, notes: e.COMP1_NOTES || undefined },
-    { key: 'comp2', label: e.COMP2_NAME || 'Competitor B', model: comp2 || e.COMP2_MODEL, baseUrl: e.COMP2_BASE_URL, apiKey: e.COMP2_API_KEY, envs: ['COMP2_BASE_URL', 'COMP2_API_KEY', 'COMP2_MODEL or --comp2'], prefix: 'COMP2', serviceTier: e.COMP2_SERVICE_TIER || undefined, notes: e.COMP2_NOTES || undefined },
+    { key: 'telnyx', label: 'Telnyx', model, baseUrl: e.TELNYX_BASE_URL || 'https://api.telnyx.com/v2/ai/openai', apiKey: e.TELNYX_API_KEY, envs: ['TELNYX_API_KEY'], prefix: 'TELNYX', serviceTier: e.TELNYX_SERVICE_TIER || undefined, extraBody: parseExtra('TELNYX', e.TELNYX_EXTRA_BODY), notes: e.TELNYX_NOTES || undefined },
+    { key: 'comp1', label: e.COMP1_NAME || 'Competitor A', model: comp1 || e.COMP1_MODEL, baseUrl: e.COMP1_BASE_URL, apiKey: e.COMP1_API_KEY, envs: ['COMP1_BASE_URL', 'COMP1_API_KEY', 'COMP1_MODEL or --comp1'], prefix: 'COMP1', serviceTier: e.COMP1_SERVICE_TIER || undefined, extraBody: parseExtra('COMP1', e.COMP1_EXTRA_BODY), notes: e.COMP1_NOTES || undefined },
+    { key: 'comp2', label: e.COMP2_NAME || 'Competitor B', model: comp2 || e.COMP2_MODEL, baseUrl: e.COMP2_BASE_URL, apiKey: e.COMP2_API_KEY, envs: ['COMP2_BASE_URL', 'COMP2_API_KEY', 'COMP2_MODEL or --comp2'], prefix: 'COMP2', serviceTier: e.COMP2_SERVICE_TIER || undefined, extraBody: parseExtra('COMP2', e.COMP2_EXTRA_BODY), notes: e.COMP2_NOTES || undefined },
   ];
 
   // Telnyx + competitor A are required. Competitor B is OPTIONAL: when none of its settings are present it is left out
@@ -61,4 +77,4 @@ export function buildProviders({ model, comp1, comp2, mock = false }) {
 }
 
 /** Provider info that is safe to persist / publish (no keys). */
-export const publicProvider = ({ key, label, model, baseUrl, price, serviceTier, notes }) => ({ key, label, model, baseUrl: baseUrl || null, price, ...(serviceTier ? { service_tier: serviceTier } : {}), ...(notes ? { notes } : {}) });
+export const publicProvider = ({ key, label, model, baseUrl, price, serviceTier, extraBody, notes }) => ({ key, label, model, baseUrl: baseUrl || null, price, ...(serviceTier ? { service_tier: serviceTier } : {}), ...(extraBody ? { extra_body: extraBody } : {}), ...(notes ? { notes } : {}) });
