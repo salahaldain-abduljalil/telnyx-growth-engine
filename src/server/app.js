@@ -183,14 +183,26 @@ export function createApp() {
     res.end();
   });
 
-  // ---- review + report (admin)
-  app.get('/campaigns/:slug', admin, (req, res) => {
+  // ---- review + report: readable by anyone, controls (approve / simulate) only for the admin
+  // PUBLIC_CONTROLS=1 opens approve / simulate / clear to everyone (demo mode). Starting benchmark runs (/api/runs, which spends
+  // provider credits) always stays behind the admin token.
+  const openControls = () => process.env.PUBLIC_CONTROLS === '1';
+  const controls = (req, res, next) => (openControls() ? next() : admin(req, res, next));
+  const viewer = (req, res, next) => {
+    const token = process.env.ADMIN_TOKEN;
+    req.openControls = openControls();
+    const given = req.get('x-admin-token') || req.query.token || decodeURIComponent(parseCookies(req).admin || '');
+    req.isAdmin = req.openControls || (token ? !!(given && safeEq(given, token)) : process.env.NODE_ENV !== 'production');
+    if (req.isAdmin && token && req.query.token) setCookie(req, res, 'admin', token, { days: 1, strict: true });
+    next();
+  };
+  app.get('/campaigns/:slug', viewer, (req, res) => {
     const m = model(req.params.slug);
     if (!m?.campaign) return res.status(404).send(V.notFoundPage('No campaign yet. Run: node src/cli.js campaign <slug>'));
-    res.send(V.campaignPage({ slug: m.run.slug, run: m.run, campaign: m.campaign, items: store.getItems(m.campaign.id) }));
+    res.send(V.campaignPage({ slug: m.run.slug, run: m.run, campaign: m.campaign, items: store.getItems(m.campaign.id), isAdmin: req.isAdmin, openControls: req.openControls }));
   });
 
-  app.post('/api/items/:id/approve', admin, (req, res) => {
+  app.post('/api/items/:id/approve', controls, (req, res) => {
     const item = store.getItem(Number(req.params.id));
     if (!item) return res.status(404).json({ error: 'Unknown item.' });
     if (item.source === 'mock') return res.status(409).json({ error: 'Items from mock benchmark data cannot be approved.' });
@@ -198,17 +210,17 @@ export function createApp() {
     res.json({ ok: true });
   });
 
-  app.get('/reports/:slug', admin, (req, res) => {
+  app.get('/reports/:slug', viewer, (req, res) => {
     const m = model(req.params.slug);
     if (!m?.campaign) return res.status(404).send(V.notFoundPage('No campaign yet, so there is nothing to attribute. Run: node src/cli.js campaign <slug>'));
     const slug = m.run.slug;
-    res.send(V.reportPage({ slug, run: m.run, campaign: m.campaign, items: store.getItems(m.campaign.id), live: store.funnel(slug, false), test: store.funnel(slug, true) }));
+    res.send(V.reportPage({ slug, run: m.run, campaign: m.campaign, items: store.getItems(m.campaign.id), live: store.funnel(slug, false), test: store.funnel(slug, true), isAdmin: req.isAdmin, openControls: req.openControls }));
   });
 
-  app.post('/api/reports/:slug/simulate', admin, (req, res) => {
+  app.post('/api/reports/:slug/simulate', controls, (req, res) => {
     try { res.json(simulateTraffic(req.params.slug)); } catch { res.status(404).json({ error: 'Generate a campaign first.' }); }
   });
-  app.delete('/api/reports/:slug/simulate', admin, (req, res) => res.json({ removed: store.clearTestEvents(req.params.slug) }));
+  app.delete('/api/reports/:slug/simulate', controls, (req, res) => res.json({ removed: store.clearTestEvents(req.params.slug) }));
 
   // ---- trigger a run over HTTP (same engine as the CLI). Jobs are tracked in memory; run state itself lives in SQLite.
   app.post('/api/runs', admin, express.json(), (req, res) => {
