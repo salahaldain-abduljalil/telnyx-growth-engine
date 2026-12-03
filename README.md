@@ -306,7 +306,7 @@ That is roughly three runs a day, which this design handles without architectura
 
 ---
 
-## 12. Time and cost **[EDIT hours and spend]**
+## 12. Time and cost
 
 **Total time: about 20 hours**.
 Rough shape: the first phase (research, engine, campaign generator and web app) was built against mock providers while account setup and credentials were pending;
