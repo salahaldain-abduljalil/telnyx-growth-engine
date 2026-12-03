@@ -7,6 +7,7 @@
 //   node src/cli.js serve [--port 3000]
 //   node src/cli.js snapshot        (save DATA_DIR into ./seed, restored automatically on an empty disk)
 //   node src/cli.js list
+//   node src/cli.js reprice <slug>  (recompute cost of a finished run from documented prices; no provider calls)
 //   node src/cli.js report <slug>
 import fs from 'node:fs';
 import { parseArgs } from 'node:util';
@@ -73,6 +74,10 @@ try {
     console.log(`Snapshot saved to ${await snapshot(db.db)}/ - commit it to restore this data on an empty disk.`);
   } else if (cmd === 'list') {
     console.table(db.listRuns());
+  } else if (cmd === 'reprice') {
+    if (!arg) throw new Error('usage: reprice <slug>');
+    const { repriceRun } = await import('./core/reprice.js');
+    repriceRun(slugify(arg));
   } else if (cmd === 'report') {
     const run = db.latestCompletedRun(slugify(arg || ''));
     if (!run) throw new Error(`No completed run for "${arg}". Try: node src/cli.js list`);

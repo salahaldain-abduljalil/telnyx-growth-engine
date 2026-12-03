@@ -31,14 +31,24 @@
       "label": "Telnyx",
       "model": "google/gemma-4-26B-A4B-it",
       "baseUrl": "https://api.telnyx.com/v2/ai/openai",
-      "price": null
+      "price": {
+        "in": 0.13,
+        "out": 0.4,
+        "source": "https://telnyx.com/pricing/inference-api (service tier not stated on the page)",
+        "checked": "2026-12-03"
+      }
     },
     {
       "key": "comp1",
       "label": "Cloudflare Workers AI",
       "model": "@cf/google/gemma-4-26b-a4b-it",
       "baseUrl": "https://api.cloudflare.com/client/v4/accounts/9ab9cd8a65da456628620e9d396217ca/ai/v1",
-      "price": null,
+      "price": {
+        "in": 0.1,
+        "out": 0.3,
+        "source": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+        "checked": "2026-12-03"
+      },
       "extra_body": {
         "chat_template_kwargs": {
           "enable_thinking": false
@@ -164,9 +174,13 @@
       "tokens_per_sec_mean": 43.8,
       "input_tokens": 4461,
       "output_tokens": 15530,
-      "cost_total_usd": null,
-      "cost_per_1m_tokens_blended_usd": null,
-      "price_per_1m": null,
+      "cost_total_usd": 0.006792,
+      "cost_per_1m_tokens_blended_usd": 0.3397,
+      "price_per_1m": {
+        "input": 0.13,
+        "output": 0.4,
+        "source": "https://telnyx.com/pricing/inference-api (service tier not stated on the page)"
+      },
       "usage_estimated_requests": 0
     },
     "comp1": {
@@ -184,9 +198,13 @@
       "tokens_per_sec_mean": 50.4,
       "input_tokens": 4461,
       "output_tokens": 15711,
-      "cost_total_usd": null,
-      "cost_per_1m_tokens_blended_usd": null,
-      "price_per_1m": null,
+      "cost_total_usd": 0.005159,
+      "cost_per_1m_tokens_blended_usd": 0.2558,
+      "price_per_1m": {
+        "input": 0.1,
+        "output": 0.3,
+        "source": "https://developers.cloudflare.com/workers-ai/platform/pricing/"
+      },
       "usage_estimated_requests": 0
     }
   },
@@ -207,7 +225,7 @@
       "output_tokens": 512,
       "usage_source": "reported",
       "tokens_per_sec": 42.3563088126362,
-      "cost_usd": null,
+      "cost_usd": 0.00021091000000000003,
       "output_text": "Here is the Python implementation of the `merge_intervals` function.\n\n```python\nfrom typing import List\n\ndef merge_intervals(intervals: List[List[int]]) -> List[List[int]]:\n    \"\"\"\n    Merges all overlapping intervals in a given list.\n\n    Args:\n        intervals: A list of lists, where each inner list represents \n                   an interval [start, end].\n\n    Returns:\n        A list of merged intervals.\n    \"\"\"\n    # If there are no intervals or only one, no merging is needed\n    if not intervals:\n        return []\n\n    # 1. Sort the intervals based on the start time\n    # This ensures that if intervals overlap, they are adjacent in the list\n    intervals.sort(key=lambda x: x[0])\n\n    merged: List[List[int]] = []\n\n    for interval in intervals:\n        # 2. If the list of merged intervals is empty \n        # OR if the current interval does not overlap with the previous one\n        if not merged or merged[-1][1] < interval[0]:\n            merged.append(interval)\n        else:\n            # 3. There is an overlap, so merge the current interval \n            # with the previous one by updating the end time\n            merged[-1][1] = max(merged[-1][1], interval[1])\n\n    return merged\n\n# --- Test Cases ---\nif __name__ == \"__main__\":\n    test_cases = [\n        ([[1, 3], [2, 6], [8, 10], [15, 18]], [[1, 6], [8, 10], [15, 18]]),\n        ([[1, 4], [4, 5]], [[1, 5]]),\n        ([[1, 10], [2, 3], [4, 5], [6, 7]], [[1, 10]]),\n        ([], []),\n        ([[1, 5]], [[1, 5]]),\n    ]\n\n    for input_val, expected in test_cases:\n        result = merge_intervals(input_val)\n        print(f\"Input: {input_val} | Result: {result} | Success: {result == expected}\")\n```\n\n### Complexity Analysis\n\n**Time",
       "created_at": "2026-12-03 12:55:01"
     },
@@ -227,7 +245,7 @@
       "output_tokens": 512,
       "usage_source": "reported",
       "tokens_per_sec": 50.10714299582352,
-      "cost_usd": null,
+      "cost_usd": 0.00015829999999999997,
       "output_text": "Here is the Python implementation for merging overlapping intervals.\n\n```python\nfrom typing import List\n\ndef merge_intervals(intervals: List[List[int]]) -> List[List[int]]:\n    \"\"\"\n    Merges all overlapping [start, end] intervals.\n\n    Args:\n        intervals: A list of lists, where each sub-list represents \n                    an interval [start, end].\n\n    Returns:\n        A list of merged intervals sorted by their start time.\n    \"\"\"\n    # If the list is empty, return an empty list\n    if not intervals:\n        return []\n\n    # 1. Sort the intervals based on the start time\n    # This ensures that if intervals overlap, they are adjacent in the list\n    intervals.sort(key=lambda x: x[0])\n\n    merged: List[List[int]] = []\n\n    for interval in intervals:\n        # 2. If the merged list is empty or the current interval \n        # does not overlap with the last merged interval, append it.\n        if not merged or merged[-1][1] < interval[0]:\n            merged.append(interval)\n        else:\n            # 3. There is an overlap, so merge the current interval \n            # with the last one by updating the end time to the maximum.\n            merged[-1][1] = max(merged[-1][1], interval[1])\n\n    return merged\n\n# --- Test Cases ---\nif __name__ == \"__main__\":\n    test_1 = [[1, 3], [2, 6], [8, 10], [15, 18]]\n    print(f\"Input: {test_1} -> Output: {merge_intervals(test_1)}\")\n    # Expected: [[1, 6], [8, 10], [15, 18]]\n\n    test_2 = [[1, 4], [4, 5]]\n    print(f\"Input: {test_2} -> Output: {merge_intervals(test_2)}\")\n    # Expected: [[1, 5]]\n\n    test_3 = [[1, 10], [2, 3], [4, 5], [6, 7]]\n    print(f\"Input: {test_3} -> Output: {merge",
       "created_at": "2026-12-03 12:55:03"
     },
@@ -247,7 +265,7 @@
       "output_tokens": 512,
       "usage_source": "reported",
       "tokens_per_sec": 40.79237373880219,
-      "cost_usd": null,
+      "cost_usd": 0.0002139,
       "output_text": "### The Explanation\n\nThe reason this code logs `3 3 3` instead of `0 1 2` is due to the interaction between **Variable Scoping** and the **JavaScript Event Loop**.\n\n1.  **Scope (`var`):** The keyword `var` is **function-scoped** (or global if not in a function). This means there is only **one single instance** of the variable `i` shared across all iterations of the loop. Every time the loop runs, it updates that same single variable.\n2.  **The Event Loop (`setTimeout`):** The `setTimeout` function is asynchronous. Even with a delay of `0`, the callback function is moved to the **Task Queue**. It will not execute until the current execution stack is empty (i.e., after the `for` loop has completely finished).\n3.  **The Result:** By the time the first `console.log(i)` executes, the loop has already finished. The loop terminates when `i` reaches `3`. Since all three callbacks point to the same shared variable `i`, they all read the final value: `3`.\n\n---\n\n### Fix 1: Use `let` (Block Scoping)\n\nThe modern and most common way to fix this is to replace `var` with `let`.\n\n```javascript\nfor (let i = 0; i < 3; i++) { \n  setTimeout(() => console.log(i), 0); \n}\n```\n\n**Why it works:**\nUnlike `var`, the `let` keyword is **block-scoped**. In a `for` loop, JavaScript creates a **new lexical environment** for every single iteration. This means each iteration gets its own unique version of `i` that is \"captured\" by the `setTimeout` callback. When the callbacks eventually run, they each refer to the specific value `i` held during that specific loop cycle.\n\n---\n\n### Fix 2: Use an IIFE (Immediately Invoked Function Expression)\n\nIf you are working in an older environment (ES5) where `let` is not available, you can use a closure to \"lock in\" the value.\n\n```javascript\nfor (var i = 0; i < 3; i++) {\n  (function(currentI) {\n    setTimeout(() => console.log(currentI), 0);\n  })(i);\n}\n```",
       "created_at": "2026-12-03 12:55:15"
     },
@@ -267,7 +285,7 @@
       "output_tokens": 512,
       "usage_source": "reported",
       "tokens_per_sec": 46.497691931007104,
-      "cost_usd": null,
+      "cost_usd": 0.0001606,
       "output_text": "### The Explanation\n\nThe reason this happens is due to the combination of **Function Scoping** and the **JavaScript Event Loop**.\n\n1.  **Scope (`var`):** The keyword `var` is function-scoped (or global), not block-scoped. This means there is only **one single variable `i`** shared by all three iterations of the loop. Every time the loop runs, it updates that same single variable.\n2.  **The Event Loop (`setTimeout`):** `setTimeout` is an asynchronous function. Even with a delay of `0`, the callback function is sent to the **Task Queue**. The JavaScript engine will not execute anything in the Task Queue until the current execution context (the `for` loop) is completely finished.\n3.  **The Result:** By the time the loop finishes and the engine starts executing the `console.log` callbacks, the loop has already completed. At that point, the single shared variable `i` has reached the value `3`. Therefore, all three callbacks look at the same `i` and print `3`.\n\n---\n\n### Fix 1: Use `let` (Block Scoping)\n\nThe simplest and most modern way to fix this is to replace `var` with `let`.\n\n```javascript\nfor (let i = 0; i < 3; i++) { \n  setTimeout(() => console.log(i), 0); \n}\n```\n\n**Why it works:**\nUnlike `var`, the `let` keyword is **block-scoped**. In a `for` loop, using `let` creates a **new binding** for the variable `i` for every single iteration of the loop. Each `setTimeout` callback \"captures\" its own unique version of `i` that stays constant even when the loop moves on.\n\n---\n\n### Fix 2: Use an IIFE (Immediately Invoked Function Expression)\n\nIf you were working in an older environment (ES5) where `let` is not available, you would use a closure to \"lock in\" the value.\n\n```javascript\nfor (var i = 0; i < 3; i++) {\n  (function(currentI) {\n    setTimeout(() => console.log(currentI), 0);\n  })(i);\n}\n```\n\n**Why it works:**\nWe wrap the `setTimeout` inside another function that we call immediately. We pass the",
       "created_at": "2026-12-03 12:55:15"
     },
@@ -287,7 +305,7 @@
       "output_tokens": 508,
       "usage_source": "reported",
       "tokens_per_sec": 47.449326809634265,
-      "cost_usd": null,
+      "cost_usd": 0.0001584,
       "output_text": "To solve this, we use a **Common Table Expression (CTE)** to first aggregate the total revenue per customer, and then apply the `DENSE_RANK()` (or `ROW_NUMBER()`) window function partitioned by the region.\n\n```sql\nWITH CustomerRevenue AS (\n    -- Step 1: Calculate total revenue per customer and join with region info\n    SELECT \n        c.region,\n        c.name,\n        SUM(o.amount) AS total_revenue\n    FROM customers c\n    JOIN orders o ON c.id = o.customer_id\n    GROUP BY c.region, c.id, c.name\n),\nRankedCustomers AS (\n    -- Step 2: Rank customers within each region based on revenue\n    SELECT \n        region,\n        name,\n        total_revenue,\n        DENSE_RANK() OVER (PARTITION BY region ORDER BY total_revenue DESC) as revenue_rank\n    FROM CustomerRevenue\n)\n-- Step 3: Filter for the top 3 in each region\nSELECT \n    region,\n    name,\n    total_revenue\nFROM RankedCustomers\nWHERE revenue_rank <= 3\nORDER BY region, revenue_rank;\n```\n\n### Explanation:\n\n1.  **`CustomerRevenue` CTE**: \n    *   We `JOIN` the `customers` and `orders` tables on the customer ID.\n    *   We use `SUM(o.amount)` and `GROUP BY` to find the total spent by every individual customer.\n2.  **`RankedCustomers` CTE**:\n    *   We use the window function `DENSE_RANK()`. \n    *   `PARTITION BY region`: This tells PostgreSQL to \"reset\" the ranking calculation every time it encounters a new region.\n    *   `ORDER BY total_revenue DESC`: This ensures the highest spender gets rank #1.\n    *   *Note: I used `DENSE_RANK()` instead of `ROW_NUMBER()`. If two customers have the exact same revenue, `DENSE_RANK` will give them the same rank, which is usually preferred in business reporting.*\n3.  **Final Select**:\n    *   We filter the results where the rank is less than or equal to 3.\n    *   We `ORDER BY` region and rank to make the output readable.",
       "created_at": "2026-12-03 12:55:28"
     },
@@ -307,7 +325,7 @@
       "output_tokens": 512,
       "usage_source": "reported",
       "tokens_per_sec": 39.84913476298929,
-      "cost_usd": null,
+      "cost_usd": 0.00021260000000000002,
       "output_text": "To solve this, we use a Common Table Expression (CTE) to first aggregate the total revenue per customer, and then apply the `DENSE_RANK()` (or `ROW_NUMBER()`) window function partitioned by the region.\n\n```sql\nWITH CustomerRevenue AS (\n    -- Step 1: Calculate total revenue per customer and join with region\n    SELECT \n        c.region,\n        c.name AS customer_name,\n        SUM(o.amount) AS total_revenue\n    FROM customers c\n    JOIN orders o ON c.id = o.customer_id\n    GROUP BY c.region, c.id, c.name\n),\nRankedCustomers AS (\n    -- Step 2: Rank customers within each region based on revenue\n    SELECT \n        region,\n        customer_name,\n        total_revenue,\n        DENSE_RANK() OVER (\n            PARTITION BY region \n            ORDER BY total_revenue DESC\n        ) as revenue_rank\n    FROM CustomerRevenue\n)\n-- Step 3: Filter for the top 3\nSELECT \n    region,\n    customer_name,\n    total_revenue\nFROM RankedCustomers\nWHERE revenue_rank <= 3\nORDER BY region, revenue_rank;\n```\n\n### Explanation:\n\n1.  **`CustomerRevenue` CTE**: \n    *   We `JOIN` the `customers` and `orders` tables on the customer ID.\n    *   We use `SUM(o.amount)` and `GROUP BY` to get the total spend for every individual customer.\n2.  **`RankedCustomers` CTE**:\n    *   This is where the **Window Function** is applied. \n    *   `PARTITION BY region`: This tells PostgreSQL to \"reset\" the ranking calculation every time it encounters a new region.\n    *   `ORDER BY total_revenue DESC`: This ensures the customer with the highest revenue gets rank #1.\n    *   `DENSE_RANK()`: I chose `DENSE_RANK()` instead of `ROW_NUMBER()`. If two customers have the exact same revenue, they will share the same rank (e.g., two people tied for 1st place), which is generally preferred in business reporting.\n3.  **Final Select**:\n    *   We filter the results where the rank is less than or equal to 3.",
       "created_at": "2026-12-03 12:55:29"
     },
@@ -327,7 +345,7 @@
       "output_tokens": 406,
       "usage_source": "reported",
       "tokens_per_sec": 46.39902494683103,
-      "cost_usd": null,
+      "cost_usd": 0.00016915999999999999,
       "output_text": "To implement this, we return a function that wraps the original logic while attaching the extra methods directly to the returned function object.\n\n```typescript\nexport function debounce<T extends (...args: any[]) => void>(fn: T, ms: number) {\n  let timeout: ReturnType<typeof setTimeout> | null = null;\n  let lastArgs: Parameters<T> | null = null;\n\n  const debounced = (...args: Parameters<T>) => {\n    lastArgs = args;\n    if (timeout) clearTimeout(timeout);\n    timeout = setTimeout(() => {\n      if (lastArgs) {\n        fn(...lastArgs);\n        lastArgs = null;\n      }\n    }, ms);\n  };\n\n  debounced.cancel = () => {\n    if (timeout) clearTimeout(timeout);\n    timeout = null;\n    lastArgs = null;\n  };\n\n  debounced.flush = () => {\n    if (timeout && lastArgs) {\n      fn(...lastArgs);\n      debounced.cancel();\n    }\n  };\n\n  return debounced as typeof debounced & { cancel: () => void; flush: () => void };\n}\n```\n\n### Key Features:\n1.  **Type Safety**: Uses `Parameters<T>` to ensure the debounced function accepts the exact same arguments as the original.\n2.  **`cancel()`**: Clears the pending timeout and wipes the stored arguments to prevent memory leaks or accidental execution.\n3.  **`flush()`**: Immediately executes the pending function call if one is queued, then cleans up.\n4.  **Complexity**: $O(1)$ space (storing only one set of arguments and one timer).\n5.  **TypeScript Casting**: The return type is cast using an intersection (`&`) so that IDEs recognize `.cancel()` and `.flush()` on the returned function.",
       "created_at": "2026-12-03 12:55:38"
     },
@@ -347,7 +365,7 @@
       "output_tokens": 434,
       "usage_source": "reported",
       "tokens_per_sec": 52.53351043475666,
-      "cost_usd": null,
+      "cost_usd": 0.00013539999999999998,
       "output_text": "To implement this with `cancel` and `flush` methods, we need to return a function that is augmented with these properties. We use a type intersection to tell TypeScript that the returned function also contains the extra methods.\n\n```typescript\ntype DebouncedFn<T extends (...args: any[]) => void> = T & {\n  cancel: () => void;\n  flush: () => void;\n};\n\nfunction debounce<T extends (...args: any[]) => void>(fn: T, ms: number): DebouncedFn<T> {\n  let timeoutId: ReturnType<typeof setTimeout> | null = null;\n  let lastArgs: Parameters<T> | null = null;\n\n  const debounced = (...args: Parameters<T>) => {\n    lastArgs = args;\n    if (timeoutId) clearTimeout(timeoutId);\n    timeoutId = setTimeout(() => {\n      if (lastArgs) fn(...lastArgs);\n      timeoutId = null;\n      lastArgs = null;\n    }, ms);\n  };\n\n  debounced.cancel = () => {\n    if (timeoutId) clearTimeout(timeoutId);\n    timeoutId = null;\n    lastArgs = null;\n  };\n\n  debounced.flush = () => {\n    if (timeoutId && lastArgs) fn(...lastArgs);\n    debounced.cancel();\n  };\n\n  return debounced as DebouncedFn<T>;\n}\n```\n\n### Key Features:\n1.  **Type Safety**: Uses `Parameters<T>` to ensure the debounced function accepts the exact same arguments as the original.\n2.  **`cancel()`**: Clears the pending timeout and wipes the stored arguments to prevent memory leaks or accidental execution.\n3.  **`flush()`**: Immediately executes the function with the most recent arguments and then cancels the pending timer.\n4.  **Complexity**: $O(1)$ space (storing only one timer and one argument array) and $O(1)$ time per call.",
       "created_at": "2026-12-03 12:55:47"
     },
@@ -367,7 +385,7 @@
       "output_tokens": 512,
       "usage_source": "reported",
       "tokens_per_sec": 39.20527997376577,
-      "cost_usd": null,
+      "cost_usd": 0.00021195000000000003,
       "output_text": "To achieve $O(1)$ time complexity for both `get` and `put` operations without using built-in ordered dictionaries, the standard approach is to combine a **Hash Map** (for $O(1)$ lookups) with a **Doubly Linked List** (for $O(1)$ updates to the order).\n\nHere is the implementation:\n\n```python\nclass Node:\n    \"\"\"A node in the doubly linked list.\"\"\"\n    def __init__(self, key, value):\n        self.key = key\n        self.value = value\n        self.prev = None\n        self.next = None\n\nclass LRUCache:\n    def __init__(self, capacity: int):\n        self.capacity = capacity\n        self.cache = {}  # Maps key -> Node\n        \n        # Dummy nodes to represent the boundaries of the list\n        # This avoids checking for None during additions/removals\n        self.head = Node(0, 0)\n        self.tail = Node(0, 0)\n        self.head.next = self.tail\n        self.tail.prev = self.head\n\n    def _remove(self, node):\n        \"\"\"Removes a node from the linked list.\"\"\"\n        prev_node = node.prev\n        next_node = node.next\n        prev_node.next = next_node\n        next_node.prev = prev_node\n\n    def _add_to_front(self, node):\n        \"\"\"Adds a node right after the dummy head (most recent position).\"\"\"\n        first_node = self.head.next\n        \n        self.head.next = node\n        node.prev = self.head\n        \n        node.next = first_node\n        first_node.prev = node\n\n    def get(self, key: int) -> int:\n        if key in self.cache:\n            node = self.cache[key]\n            self._remove(node)\n            self._add_to_front(node)\n            return node.value\n        return -1\n\n    def put(self, key: int, value: int) -> None:\n        if key in self.cache:\n            # Update existing value and move to front\n            node = self.cache[key]\n            node.value = value\n            self._",
       "created_at": "2026-12-03 12:55:53"
     },
@@ -387,7 +405,7 @@
       "output_tokens": 512,
       "usage_source": "reported",
       "tokens_per_sec": 48.64669511346422,
-      "cost_usd": null,
+      "cost_usd": 0.0001591,
       "output_text": "To achieve $O(1)$ time complexity for both `get` and `put` operations without using built-in ordered dictionaries, we must combine two data structures:\n1.  **A Hash Map (Dictionary):** To provide $O(1)$ access to any node by its key.\n2.  **A Doubly Linked List:** To maintain the order of usage. Moving an item to the \"front\" (most recent) or removing the \"tail\" (least recent) is $O(1)$ if we have a reference to the node.\n\nHere is the implementation:\n\n```python\nclass Node:\n    def __init__(self, key, value):\n        self.key = key\n        self.val = value\n        self.prev = None\n        self.next = None\n\nclass LRUCache:\n    def __init__(self, capacity: int):\n        self.cap = capacity\n        self.cache = {}  # Maps key -> Node\n        \n        # Dummy nodes to avoid null checks during insertion/deletion\n        self.head = Node(0, 0)\n        self.tail = Node(0, 0)\n        self.head.next = self.tail\n        self.tail.prev = self.head\n\n    def _remove(self, node):\n        \"\"\"Removes a node from the linked list.\"\"\"\n        prev_node = node.prev\n        next_node = node.next\n        prev_node.next = next_node\n        next_node.prev = prev_node\n\n    def _add(self, node):\n        \"\"\"Adds a node right after the dummy head (most recent position).\"\"\"\n        first_node = self.head.next\n        self.head.next = node\n        node.prev = self.head\n        node.next = first_node\n        first_node.prev = node\n\n    def get(self, key: int) -> int:\n        if key in self.cache:\n            node = self.cache[key]\n            self._remove(node)\n            self._add(node)  # Move to front\n            return node.val\n        return -1\n\n    def put(self, key: int, value: int) -> None:\n        if key in self.cache:\n            self._remove(self.cache[key])\n        ",
       "created_at": "2026-12-03 12:55:58"
     },
@@ -407,7 +425,7 @@
       "output_tokens": 381,
       "usage_source": "reported",
       "tokens_per_sec": 43.92496520131326,
-      "cost_usd": null,
+      "cost_usd": 0.00015942000000000002,
       "output_text": "To find the cost of the ball, we can use basic algebra. Here is the step-by-step reasoning:\n\n### 1. Define the variables\nLet **$x$** be the cost of the ball.\nSince the bat costs $1.00 more than the ball, the cost of the bat is **$x + \\$1.00$**.\n\n### 2. Set up the equation\nWe know that the total cost of both items is $1.10. Therefore:\n$$\\text{Cost of Ball} + \\text{Cost of Bat} = \\$1.10$$\n$$x + (x + 1.00) = 1.10$$\n\n### 3. Solve for $x$\nFirst, combine the like terms ($x + x$):\n$$2x + 1.00 = 1.10$$\n\nNext, subtract $1.00 from both sides of the equation to isolate the term with $x$:\n$$2x = 1.10 - 1.00$$\n$$2x = 0.10$$\n\nFinally, divide both sides by 2 to find the value of $x$:\n$$x = 0.10 / 2$$\n$$x = 0.05$$\n\n### 4. Verify the result\n*   **Cost of the ball ($x$):** $0.05 (5 cents)\n*   **Cost of the bat ($x + \\$1.00$):** $1.05\n*   **Total cost:** $\\$0.05 + \\$1.05 = \\$1.10$\n\n**Answer:**\nThe ball costs **$0.05** (or 5 cents).",
       "created_at": "2026-12-03 12:56:03"
     },
@@ -427,7 +445,7 @@
       "output_tokens": 280,
       "usage_source": "reported",
       "tokens_per_sec": 43.60814273123305,
-      "cost_usd": null,
+      "cost_usd": 0.00011798,
       "output_text": "To solve this puzzle, you must use two different properties of a lightbulb: **light** and **heat**.\n\n### The Solution\n\n1.  **Label the switches** 1, 2, and 3.\n2.  **Turn Switch 1 ON** and leave it on for about 5–10 minutes.\n3.  **Turn Switch 1 OFF** and immediately **turn Switch 2 ON**.\n4.  **Enter the room.**\n\n### The Logic\n\nOnce you are inside the room, examine the three bulbs:\n\n*   **The bulb that is ON** is controlled by **Switch 2** (the one you just turned on).\n*   **The bulb that is OFF but HOT to the touch** is controlled by **Switch 1** (the one you left on long enough to heat up, then turned off).\n*   **The bulb that is OFF and COLD** is controlled by **Switch 3** (the one you never touched).\n\n### Summary Table\n\n| Bulb State | Temperature | Switch |\n| :--- | :--- | :--- |\n| **ON** | Hot/Warm | **Switch 2** |\n| **OFF** | Hot/Warm | **Switch 1** |\n| **OFF** | Cold | **Switch 3** |",
       "created_at": "2026-12-03 12:56:11"
     },
@@ -447,7 +465,7 @@
       "output_tokens": 386,
       "usage_source": "reported",
       "tokens_per_sec": 50.15542253526906,
-      "cost_usd": null,
+      "cost_usd": 0.0001212,
       "output_text": "To find the cost of the ball, we can use a simple algebraic approach. Here is the step-by-step reasoning:\n\n### 1. Define the variables\nLet $x$ be the cost of the ball.\nSince the bat costs $1.00 more than the ball, we can represent the cost of the bat as $x + 1.00$.\n\n### 2. Set up the equation\nWe know that the total cost of both items is $1.10. Therefore:\n$$\\text{Cost of Ball} + \\text{Cost of Bat} = \\$1.10$$\n$$x + (x + 1.00) = 1.10$$\n\n### 3. Solve for $x$\nFirst, combine the like terms ($x + x$):\n$$2x + 1.00 = 1.10$$\n\nNext, subtract $1.00$ from both sides of the equation to isolate the term with $x$:\n$$2x = 1.10 - 1.00$$\n$$2x = 0.10$$\n\nFinally, divide both sides by $2$ to find the value of $x$:\n$$x = 0.10 / 2$$\n$$x = 0.05$$\n\n### 4. Verify the answer\n*   **Cost of the ball:** $0.05 (5 cents)\n*   **Cost of the bat:** $0.05 + $1.00 = $1.05\n*   **Total cost:** $0.05 + $1.05 = $1.10\n\nThe math checks out.\n\n**Answer:** The ball costs **$0.05** (or 5 cents).",
       "created_at": "2026-12-03 12:56:12"
     },
@@ -467,7 +485,7 @@
       "output_tokens": 249,
       "usage_source": "reported",
       "tokens_per_sec": 45.5366424456409,
-      "cost_usd": null,
+      "cost_usd": 0.0000793,
       "output_text": "To solve this puzzle, you must use more than just **sight**; you must also use **heat**.\n\n### The Solution\n\n1.  **Label the switches:** Call them Switch A, Switch B, and Switch C.\n2.  **The First Action:** Turn **Switch A** to the **ON** position and leave it on for about 5–10 minutes.\n3.  **The Second Action:** After the time has passed, turn **Switch A** to the **OFF** position and immediately turn **Switch B** to the **ON** position. Leave Switch C alone (OFF).\n4.  **The Final Step:** Enter the room immediately.\n\n### The Logic\n\nOnce you are inside the room, examine the three bulbs:\n\n*   **The bulb that is ON** is controlled by **Switch B** (the one you just turned on).\n*   **The bulb that is OFF but HOT to the touch** is controlled by **Switch A** (the one you left on long enough to heat up, then turned off).\n*   **The bulb that is OFF and COLD** is controlled by **Switch C** (the one you never touched).",
       "created_at": "2026-12-03 12:56:21"
     },
@@ -487,7 +505,7 @@
       "output_tokens": 512,
       "usage_source": "reported",
       "tokens_per_sec": 43.58586934856746,
-      "cost_usd": null,
+      "cost_usd": 0.00021364000000000002,
       "output_text": "This scenario is a classic \"non-linear latency spike\" where the CPU is not the bottleneck. Since CPU utilization is low (40%), the system is likely experiencing **contention** or **waiting** rather than exhaustion of compute resources.\n\nHere are the three most likely bottlenecks and how to confirm them:\n\n### 1. Downstream Dependency or Database Contention\nWhen traffic doubles, the load on external systems (databases, third-party APIs, or microservices) also doubles. If a downstream service has a connection limit or a locking mechanism, it will cause requests to queue up, driving up latency without consuming local CPU.\n\n*   **How to confirm:**\n    *   **Distributed Tracing:** Use tools like Jaeger or Honeycomb to look at the \"span\" of the requests. If the time spent in the \"child\" span (the call to the DB or API) matches the increase in p99, the bottleneck is external.\n    *   **Database Metrics:** Check for increased lock wait times, connection pool exhaustion, or disk I/O saturation on the database instance.\n    *   **Dependency Error Rates:** Check if the downstream service is returning `429 Too Many Requests` or `503 Service Unavailable`.\n\n### 2. Resource Contention (Locking or Thread Pool Exhaustion)\nThe service may be hitting a limit on a shared resource that is not CPU-bound. This is common in multi-threaded environments where threads are waiting for a mutex (lock), a semaphore, or a fixed-size thread pool (e.g., an HTTP server's worker pool or a database connection pool). As traffic increases, the \"wait time\" for a thread to become available grows exponentially.\n\n*   **How to confirm:**\n    *   **Thread Dump Analysis:** Take multiple thread dumps during the latency spike. Look for a high number of threads in the `BLOCKED` or `WAITING` state.\n    *   **Connection Pool Metrics:** Monitor the \"Active vs. Idle\" connections in your application's connection pools (e.g., HikariCP for Java). If \"Active\" is at the maximum limit and \"Wait Time\" is rising, you have a pool exhaustion issue.\n    *   **Context Switching:** Check OS-level metrics (e.g., `vmstat`). A massive spike in voluntary context switches suggests threads are frequently yielding due to lock contention.\n\n### 3. Network or I/",
       "created_at": "2026-12-03 12:56:24"
     },
@@ -507,7 +525,7 @@
       "output_tokens": 275,
       "usage_source": "reported",
       "tokens_per_sec": 44.75705706080473,
-      "cost_usd": null,
+      "cost_usd": 0.00011611,
       "output_text": "To order the five individuals from shortest to tallest, we can analyze the relationships provided step-by-step.\n\n### Step 1: Establish the relationship between Alice, Bob, and Carol\n*   **Clue 1:** \"Alice is taller than Bob.\" ($Bob < Alice$)\n*   **Clue 2:** \"Carol is shorter than Bob.\" ($Carol < Bob$)\n*   **Combined Result:** From these two clues, we know the order of these three is: **Carol < Bob < Alice**.\n\n### Step 2: Integrate Dana into the sequence\n*   **Clue 3:** \"Dana is taller than Alice...\" ($Alice < Dana$)\n*   **Combined Result:** Adding Dana to our existing chain, we get: **Carol < Bob < Alice < Dana**.\n\n### Step 3: Integrate Eve into the sequence\n*   **Clue 4:** \"...but [Dana is] shorter than Eve.\" ($Dana < Eve$)\n*   **Final Result:** Adding Eve to the end of the chain, we get: **Carol < Bob < Alice < Dana < Eve**.\n\n***\n\n### Final Order (Shortest to Tallest):\n1. **Carol**\n2. **Bob**\n3. **Alice**\n4. **Dana**\n5. **Eve**",
       "created_at": "2026-12-03 12:56:31"
     },
@@ -527,7 +545,7 @@
       "output_tokens": 512,
       "usage_source": "reported",
       "tokens_per_sec": 35.63165677881218,
-      "cost_usd": null,
+      "cost_usd": 0.0001604,
       "output_text": "In this scenario, the most critical clue is that **CPU utilization is low (40%) while latency has nearly quadrupled.** This indicates that the service is not \"compute-bound\" (it isn't struggling to process instructions), but rather \"waiting-bound.\" The threads are likely blocked, waiting for a resource to become available.\n\nHere are the three most likely bottlenecks and how to confirm them:\n\n### 1. Downstream Dependency / Database Contention\nWhen traffic doubles, the pressure on external systems (databases, third-party APIs, or microservices) increases. Even if your service has plenty of CPU, it may be waiting on a response from a dependency that has hit its own limit (e.g., connection pool exhaustion, lock contention, or disk I/O saturation).\n\n*   **How to confirm:**\n    *   **Distributed Tracing:** Use tools like Jaeger or Honeycomb to look at trace spans. If the \"gap\" in the timeline occurs during a call to an external dependency, that dependency is the bottleneck.\n    *   **Dependency Metrics:** Check the latency and error rates of the downstream service. If their p99 has also spiked, the problem is external to your service.\n    *   **Database Locks/IOPS:** Check database metrics for increased lock wait times, high disk I/O utilization, or exhausted connection pools.\n\n### 2. Resource Contention (Locking or Thread Pool Exhaustion)\nThe service may be suffering from internal synchronization issues. As concurrency increases, threads may spend more time fighting for access to shared resources (mutexes, semaphores, or synchronized blocks). Alternatively, the service may have a fixed-size thread pool or connection pool that is fully saturated, causing new requests to queue before they even begin processing.\n\n*   **How to confirm:**\n    *   **Thread Dump Analysis:** Take multiple thread dumps during the latency spike. Look for a high number of threads in `BLOCKED` or `WAITING` states, specifically pointing to the same monitor or lock object.\n    *   **Pool Metrics:** Monitor the \"Saturation\" or \"Queue Depth\" metrics of your application's internal pools (e.g., Tomcat/Jetty thread pools, HikariCP connection pools). If the queue depth is growing while CPU is low, you have a pool exhaustion issue.\n\n### 3. Network or I/O Throughput Limits\nWhile CPU is low, the service might be hitting limits",
       "created_at": "2026-12-03 12:56:36"
     },
@@ -547,7 +565,7 @@
       "output_tokens": 426,
       "usage_source": "reported",
       "tokens_per_sec": 43.73801816288607,
-      "cost_usd": null,
+      "cost_usd": 0.00017872,
       "output_text": "I would build **Feature A** first.\n\n### The Argument: Velocity & Learning\nIn a product environment, the goal is to maximize the **rate of learning** and **value delivery** per unit of time.\n\n1.  **Higher ROI on Time:** Feature A delivers 3% retention in 2 weeks (1.5% per week), whereas Feature B delivers 8% in 5 weeks (1.6% per week). While the efficiency is nearly identical, Feature A allows you to realize gains and gather user feedback 3 weeks earlier.\n2.  **De-risking:** Feature B is a larger \"bet.\" If you spend 5 weeks on B and it fails to move the needle, you have wasted a month. If you build A and it fails, you have only lost 2 weeks and can pivot immediately.\n3.  **Compounding Gains:** If Feature A is successful, you can use the data gathered from its rollout to refine or even skip parts of Feature B, potentially increasing the total impact.\n\n### What extra data would change my mind?\nI would pivot to **Feature B** if any of the following were true:\n\n*   **The \"Threshold\" Effect:** If the business is currently in a \"survival\" state where a +3% lift is negligible, but an +8% lift is the minimum required to hit a critical KPI (e.g., reaching break-even or hitting a funding milestone).\n*   **Confidence Intervals:** If the +3% for Feature A is a \"best-case\" guess with high uncertainty, but the +8% for Feature B is backed by high-confidence user research or historical data.\n*   **Opportunity Cost/Sequencing:** If Feature B is a foundational architectural change that *must* be in place for any future features to work, making it a prerequisite rather than an alternative.\n*   **Cost of Delay:** If the cost of not having Feature B immediately is significantly higher than the value of the 3 weeks of experimentation gained by Feature A.",
       "created_at": "2026-12-03 12:56:41"
     },
@@ -567,7 +585,7 @@
       "output_tokens": 65,
       "usage_source": "reported",
       "tokens_per_sec": 43.568965417473876,
-      "cost_usd": null,
+      "cost_usd": 0.00003705,
       "output_text": "```json\n{\n  \"name\": \"Priya Raman\",\n  \"email\": \"priya.raman@northwindlabs.io\",\n  \"company\": \"Northwind Labs\",\n  \"meeting_date\": \"2025-03-14\"\n}\n```",
       "created_at": "2026-12-03 12:56:44"
     },
@@ -587,7 +605,7 @@
       "output_tokens": 296,
       "usage_source": "reported",
       "tokens_per_sec": 42.915838839532476,
-      "cost_usd": null,
+      "cost_usd": 0.0000935,
       "output_text": "To order the five individuals from shortest to tallest, we can analyze the relationships provided step-by-step.\n\n### Step 1: Establish the relationship between Alice, Bob, and Carol\n*   **Clue 1:** \"Alice is taller than Bob.\" $\\rightarrow$ (Bob < Alice)\n*   **Clue 2:** \"Carol is shorter than Bob.\" $\\rightarrow$ (Carol < Bob)\n*   **Combined:** Since Carol is shorter than Bob, and Bob is shorter than Alice, the order is: **Carol < Bob < Alice**.\n\n### Step 2: Integrate Dana into the sequence\n*   **Clue 3:** \"Dana is taller than Alice...\" $\\rightarrow$ (Alice < Dana)\n*   **Combined with Step 1:** We now add Dana to the end of our existing chain: **Carol < Bob < Alice < Dana**.\n\n### Step 3: Integrate Eve into the sequence\n*   **Clue 4:** \"...but [Dana is] shorter than Eve.\" $\\rightarrow$ (Dana < Eve)\n*   **Combined with Step 2:** We add Eve to the end of the chain: **Carol < Bob < Alice < Dana < Eve**.\n\n***\n\n### Final Order (Shortest to Tallest):\n1. **Carol**\n2. **Bob**\n3. **Alice**\n4. **Dana**\n5. **Eve**",
       "created_at": "2026-12-03 12:56:44"
     },
@@ -607,7 +625,7 @@
       "output_tokens": 142,
       "usage_source": "reported",
       "tokens_per_sec": 44.32182840304332,
-      "cost_usd": null,
+      "cost_usd": 0.00006941000000000001,
       "output_text": "```json\n{\n  \"items\": [\n    {\n      \"sku\": \"KB-221\",\n      \"qty\": 3,\n      \"unit_price\": 49.5\n    },\n    {\n      \"sku\": \"MS-90\",\n      \"qty\": 2,\n      \"unit_price\": 19.99\n    },\n    {\n      \"sku\": \"HD-7\",\n      \"qty\": 1,\n      \"unit_price\": 34.0\n    }\n  ],\n  \"total\": 222.48\n}\n```",
       "created_at": "2026-12-03 12:56:47"
     },
@@ -627,7 +645,7 @@
       "output_tokens": 81,
       "usage_source": "reported",
       "tokens_per_sec": 44.893814064524676,
-      "cost_usd": null,
+      "cost_usd": 0.00004514,
       "output_text": "```json\n{\n  \"severity\": \"high\",\n  \"component\": \"payments-api\",\n  \"summary\": \"A bad deployment of v3.4.1 caused 502 errors for approximately 8% of checkout requests between 02:14 and 02:41 UTC.\",\n  \"customer_impact\": true\n}\n```",
       "created_at": "2026-12-03 12:56:50"
     },
@@ -647,7 +665,7 @@
       "output_tokens": 111,
       "usage_source": "reported",
       "tokens_per_sec": 43.92501122084359,
-      "cost_usd": null,
+      "cost_usd": 0.00005688000000000001,
       "output_text": "```json\n[\n  {\n    \"date\": \"2024-09-02\",\n    \"event\": \"the beta opened\"\n  },\n  {\n    \"date\": \"2024-11-15\",\n    \"event\": \"the pricing change took effect\"\n  },\n  {\n    \"date\": \"2025-01-20\",\n    \"event\": \"general availability is planned\"\n  }\n]\n```",
       "created_at": "2026-12-03 12:56:53"
     },
@@ -667,7 +685,7 @@
       "output_tokens": 394,
       "usage_source": "reported",
       "tokens_per_sec": 39.81600709053183,
-      "cost_usd": null,
+      "cost_usd": 0.0001246,
       "output_text": "I would build **Feature A** first.\n\n### The Argument: Velocity and Learning\nIn a product environment, the goal is to maximize the **rate of learning** and **compounded impact**.\n\n1.  **Higher ROI on Time:** Feature A delivers a 1.5% retention boost per week ($3\\% / 2$), whereas Feature B delivers only 1.6% per week ($8\\% / 5$). While B is slightly more efficient in pure math, the difference is negligible compared to the opportunity cost of time.\n2.  **Reduced Risk & Faster Feedback:** Feature A allows you to validate your hypothesis in 2 weeks. If the +3% doesn't materialize, you have only wasted 2 weeks. If you commit to Feature B and it fails, you have wasted over a month.\n3.  **Compounding Gains:** If you ship A, you can spend the remaining 3 weeks of the \"Feature B timeline\" either working on a new Feature C or iterating on A. If A performs better than expected, you can double down immediately.\n\n### What extra data would change my mind?\nI would switch to **Feature B** if:\n\n*   **The \"Floor\" is known:** If Feature A is a \"low-hanging fruit\" tweak that we are 99% certain will yield 3%, but Feature B is a structural change that is 90% certain to yield 8%, the higher absolute impact of B justifies the longer lead time.\n*   **Resource Constraints:** If this is the *only* feature being built for the entire quarter and there is no follow-up work planned, the priority shifts from \"learning velocity\" to \"maximum absolute impact.\"\n*   **Strategic Alignment:** If Feature B is a prerequisite for a major strategic pivot or a massive upcoming marketing campaign, the strategic value outweighs the incremental efficiency of Feature A.",
       "created_at": "2026-12-03 12:56:55"
     },
@@ -687,7 +705,7 @@
       "output_tokens": 66,
       "usage_source": "reported",
       "tokens_per_sec": 47.1046612671198,
-      "cost_usd": null,
+      "cost_usd": 0.00003446,
       "output_text": "```json\n{\n  \"language\": \"TypeScript\",\n  \"framework\": \"Next.js\",\n  \"version\": \"14.2\",\n  \"dependencies\": [\n    \"zod\",\n    \"drizzle-orm\",\n    \"tailwindcss\"\n  ]\n}\n```",
       "created_at": "2026-12-03 12:56:55"
     },
@@ -707,7 +725,7 @@
       "output_tokens": 43,
       "usage_source": "reported",
       "tokens_per_sec": 47.65615674427639,
-      "cost_usd": null,
+      "cost_usd": 0.0000302,
       "output_text": "Streaming responses reduce perceived latency by displaying output incrementally as it is generated rather than waiting for the entire process to finish. However, this approach increases technical complexity, requiring clients to manage event streams and potential connection interruptions.",
       "created_at": "2026-12-03 12:56:56"
     },
@@ -727,7 +745,7 @@
       "output_tokens": 65,
       "usage_source": "reported",
       "tokens_per_sec": 50.39007032170479,
-      "cost_usd": null,
+      "cost_usd": 0.000028,
       "output_text": "```json\n{\n  \"name\": \"Priya Raman\",\n  \"email\": \"priya.raman@northwindlabs.io\",\n  \"company\": \"Northwind Labs\",\n  \"meeting_date\": \"2025-03-14\"\n}\n```",
       "created_at": "2026-12-03 12:56:57"
     },
@@ -747,7 +765,7 @@
       "output_tokens": 142,
       "usage_source": "reported",
       "tokens_per_sec": 72.24208538000016,
-      "cost_usd": null,
+      "cost_usd": 0.000052300000000000004,
       "output_text": "```json\n{\n  \"items\": [\n    {\n      \"sku\": \"KB-221\",\n      \"qty\": 3,\n      \"unit_price\": 49.5\n    },\n    {\n      \"sku\": \"MS-90\",\n      \"qty\": 2,\n      \"unit_price\": 19.99\n    },\n    {\n      \"sku\": \"HD-7\",\n      \"qty\": 1,\n      \"unit_price\": 34.0\n    }\n  ],\n  \"total\": 222.48\n}\n```",
       "created_at": "2026-12-03 12:56:59"
     },
@@ -767,7 +785,7 @@
       "output_tokens": 120,
       "usage_source": "reported",
       "tokens_per_sec": 44.533329810584576,
-      "cost_usd": null,
+      "cost_usd": 0.00006152,
       "output_text": "Here are three bullet points for a busy engineer:\n\n* **Performance vs. Complexity:** Caches accelerate read-heavy workloads by reducing origin latency, but they introduce the complexity of **cache invalidation**.\n* **The Stale Data Risk:** Invalidation is the hardest part; you must choose between **TTL (time-to-live)**, **explicit purges**, or a hybrid to prevent subtle bugs caused by stale data.\n* **The Availability Trap:** Caches improve availability by masking origin failures, but this can **hide underlying system issues** until the cached entries expire.",
       "created_at": "2026-12-03 12:57:00"
     },
@@ -787,7 +805,7 @@
       "output_tokens": 81,
       "usage_source": "reported",
       "tokens_per_sec": 53.63771305151024,
-      "cost_usd": null,
+      "cost_usd": 0.0000341,
       "output_text": "```json\n{\n  \"severity\": \"high\",\n  \"component\": \"payments-api\",\n  \"summary\": \"A bad deployment of v3.4.1 caused 502 errors for approximately 8% of checkout requests between 02:14 and 02:41 UTC.\",\n  \"customer_impact\": true\n}\n```",
       "created_at": "2026-12-03 12:57:01"
     },
@@ -807,7 +825,7 @@
       "output_tokens": 57,
       "usage_source": "reported",
       "tokens_per_sec": 44.545084517537404,
-      "cost_usd": null,
+      "cost_usd": 0.000036060000000000004,
       "output_text": "We are migrating our job queue to a managed service to reduce manual maintenance and on-call workload. While this increases costs by 12%, it significantly lowers operational risk. The transition will occur in three controlled phases starting next sprint, each including a rollback plan to ensure stability.",
       "created_at": "2026-12-03 12:57:01"
     },
@@ -827,7 +845,7 @@
       "output_tokens": 111,
       "usage_source": "reported",
       "tokens_per_sec": 46.450287993897,
-      "cost_usd": null,
+      "cost_usd": 0.0000429,
       "output_text": "```json\n[\n  {\n    \"date\": \"2024-09-02\",\n    \"event\": \"the beta opened\"\n  },\n  {\n    \"date\": \"2024-11-15\",\n    \"event\": \"the pricing change took effect\"\n  },\n  {\n    \"date\": \"2025-01-20\",\n    \"event\": \"general availability is planned\"\n  }\n]\n```",
       "created_at": "2026-12-03 12:57:04"
     },
@@ -847,7 +865,7 @@
       "output_tokens": 86,
       "usage_source": "reported",
       "tokens_per_sec": 38.84632981475428,
-      "cost_usd": null,
+      "cost_usd": 0.00004545,
       "output_text": "**TL;DR:** The team proposes migrating from REST to a single GraphQL gateway to optimize data fetching and reduce mobile over-fetching.\n\n**Risks:**\n1. **Single Point of Failure:** The gateway becomes a critical shared component that, if compromised or offline, impacts all clients.\n2. **Increased Complexity:** Query costs become harder to predict, and existing URL-based caching mechanisms will require significant rework.",
       "created_at": "2026-12-03 12:57:04"
     },
@@ -867,7 +885,7 @@
       "output_tokens": 66,
       "usage_source": "reported",
       "tokens_per_sec": 72.72584058764097,
-      "cost_usd": null,
+      "cost_usd": 0.000026,
       "output_text": "```json\n{\n  \"language\": \"TypeScript\",\n  \"framework\": \"Next.js\",\n  \"version\": \"14.2\",\n  \"dependencies\": [\n    \"zod\",\n    \"drizzle-orm\",\n    \"tailwindcss\"\n  ]\n}\n```",
       "created_at": "2026-12-03 12:57:05"
     },
@@ -887,7 +905,7 @@
       "output_tokens": 70,
       "usage_source": "reported",
       "tokens_per_sec": 43.16642357922782,
-      "cost_usd": null,
+      "cost_usd": 0.00004035,
       "output_text": "The primary trade-off involves balancing performance against efficiency. Larger models offer superior reasoning and coding capabilities but incur higher costs and slower response times. Conversely, smaller models are faster and more economical, performing adequately on simpler tasks. To optimize this, many teams use a routing strategy, directing straightforward queries to smaller models and reserving larger models for complex challenges.",
       "created_at": "2026-12-03 12:57:06"
     },
@@ -907,7 +925,7 @@
       "output_tokens": 44,
       "usage_source": "reported",
       "tokens_per_sec": 50.89327762531414,
-      "cost_usd": null,
+      "cost_usd": 0.000023199999999999998,
       "output_text": "Streaming responses reduce perceived latency by displaying output incrementally as it is generated, rather than waiting for the entire process to finish. However, this approach introduces technical complexity, requiring clients to manage event streams and potential connection interruptions.",
       "created_at": "2026-12-03 12:57:07"
     },
@@ -927,7 +945,7 @@
       "output_tokens": 128,
       "usage_source": "reported",
       "tokens_per_sec": 49.77952959912434,
-      "cost_usd": null,
+      "cost_usd": 0.0000488,
       "output_text": "Here are three key takeaways for a busy engineer:\n\n*   **Primary Benefit:** Caches improve performance by reducing latency for repeated requests, making them most effective for **read-heavy workloads**.\n*   **The Main Risk (Invalidation):** The biggest challenge is preventing **stale data**. You must choose a strategy—such as Time-to-Live (TTL) or explicit purges—to ensure data consistency.\n*   **The Availability Trade-off:** Caches can improve uptime by masking origin failures, but this can be dangerous as it may **hide underlying system issues** until the cached data expires.",
       "created_at": "2026-12-03 12:57:10"
     },
@@ -947,7 +965,7 @@
       "output_tokens": 57,
       "usage_source": "reported",
       "tokens_per_sec": 49.376036786557705,
-      "cost_usd": null,
+      "cost_usd": 0.000027299999999999996,
       "output_text": "We are migrating our job queue to a managed service to reduce manual maintenance and on-call workload. While this increases costs by 12%, it significantly lowers operational risk. The transition will occur in three controlled phases starting next sprint, each including a rollback plan to ensure stability.",
       "created_at": "2026-12-03 12:57:11"
     },
@@ -967,7 +985,7 @@
       "output_tokens": 83,
       "usage_source": "reported",
       "tokens_per_sec": 51.143334183643255,
-      "cost_usd": null,
+      "cost_usd": 0.0000334,
       "output_text": "**TL;DR:** The team proposes migrating from REST to a single GraphQL gateway to optimize data fetching for mobile clients.\n\n**Risks:**\n1. **Single Point of Failure:** The gateway becomes a critical shared component that, if compromised or down, affects all clients.\n2. **Operational Complexity:** Query costs are harder to predict, and existing URL-based caching mechanisms will require significant rework.",
       "created_at": "2026-12-03 12:57:13"
     },
@@ -987,7 +1005,7 @@
       "output_tokens": 72,
       "usage_source": "reported",
       "tokens_per_sec": 51.328471201727936,
-      "cost_usd": null,
+      "cost_usd": 0.0000311,
       "output_text": "The primary trade-off is between performance and efficiency. Larger models offer superior reasoning and coding capabilities but incur higher costs and slower response times. Conversely, smaller models are faster and more economical, performing comparably on simpler tasks. To optimize this balance, many teams use a routing strategy, directing easy queries to small models and reserving larger models for complex challenges.",
       "created_at": "2026-12-03 12:57:15"
     },
@@ -1007,7 +1025,7 @@
       "output_tokens": 512,
       "usage_source": "reported",
       "tokens_per_sec": 47.24702058993724,
-      "cost_usd": null,
+      "cost_usd": 0.00021091000000000003,
       "output_text": "Here is the Python implementation of the `merge_intervals` function.\n\n```python\nfrom typing import List\n\ndef merge_intervals(intervals: List[List[int]]) -> List[List[int]]:\n    \"\"\"\n    Merges all overlapping [start, end] intervals.\n\n    Args:\n        intervals: A list of lists, where each sub-list represents \n                   an interval [start, end].\n\n    Returns:\n        A list of merged intervals sorted by their start time.\n    \"\"\"\n    # If the list is empty, return an empty list\n    if not intervals:\n        return []\n\n    # 1. Sort the intervals based on the start time\n    # This ensures that if intervals overlap, they are adjacent in the list\n    intervals.sort(key=lambda x: x[0])\n\n    merged: List[List[int]] = []\n\n    for interval in intervals:\n        # 2. If the merged list is empty or the current interval \n        # does not overlap with the last merged interval, append it.\n        if not merged or merged[-1][1] < interval[0]:\n            merged.append(interval)\n        else:\n            # 3. There is an overlap, so merge the current interval \n            # with the last one in the merged list by updating the end time.\n            merged[-1][1] = max(merged[-1][1], interval[1])\n\n    return merged\n\n# --- Test Cases ---\nif __name__ == \"__main__\":\n    test_1 = [[1, 3], [2, 6], [8, 10], [15, 18]]\n    print(f\"Input: {test_1} -> Output: {merge_intervals(test_1)}\")\n    # Expected: [[1, 6], [8, 10], [15, 18]]\n\n    test_2 = [[1, 4], [4, 5]]\n    print(f\"Input: {test_2} -> Output: {merge_intervals(test_2)}\")\n    # Expected: [[1, 5]]\n\n    test_3 = [[1, 10], [2, 3], [4, 5], [6, 7]]\n    print(f\"Input: {test_3}",
       "created_at": "2026-12-03 12:57:18"
     },
@@ -1027,7 +1045,7 @@
       "output_tokens": 512,
       "usage_source": "reported",
       "tokens_per_sec": 50.14771249148603,
-      "cost_usd": null,
+      "cost_usd": 0.00015829999999999997,
       "output_text": "Here is the Python implementation for merging overlapping intervals.\n\n```python\nfrom typing import List\n\ndef merge_intervals(intervals: List[List[int]]) -> List[List[int]]:\n    \"\"\"\n    Merges all overlapping [start, end] intervals.\n\n    Args:\n        intervals: A list of lists, where each sub-list represents \n                    an interval [start, end].\n\n    Returns:\n        A list of merged intervals sorted by their start time.\n    \"\"\"\n    # If the list is empty, return an empty list\n    if not intervals:\n        return []\n\n    # 1. Sort the intervals based on the start time\n    # This ensures that if intervals overlap, they are adjacent in the list\n    intervals.sort(key=lambda x: x[0])\n\n    merged: List[List[int]] = []\n\n    for interval in intervals:\n        # 2. If the merged list is empty or the current interval \n        # does not overlap with the last merged interval, append it.\n        if not merged or merged[-1][1] < interval[0]:\n            merged.append(interval)\n        else:\n            # 3. There is an overlap, so merge the current interval \n            # with the last one in the merged list by updating the end time.\n            merged[-1][1] = max(merged[-1][1], interval[1])\n\n    return merged\n\n# --- Test Cases ---\nif __name__ == \"__main__\":\n    test_1 = [[1, 3], [2, 6], [8, 10], [15, 18]]\n    print(f\"Input: {test_1} -> Output: {merge_intervals(test_1)}\") \n    # Expected: [[1, 6], [8, 10], [15, 18]]\n\n    test_2 = [[1, 4], [4, 5]]\n    print(f\"Input: {test_2} -> Output: {merge_intervals(test_2)}\") \n    # Expected: [[1, 5]]\n\n    test_3 = [[1, 10], [2, 3], [4, 5], [6, 7]]\n    print(f\"Input: {test_3} -> Output",
       "created_at": "2026-12-03 12:57:26"
     },
@@ -1047,7 +1065,7 @@
       "output_tokens": 512,
       "usage_source": "reported",
       "tokens_per_sec": 38.42318439607264,
-      "cost_usd": null,
+      "cost_usd": 0.0002139,
       "output_text": "### The Explanation\n\nThe reason this code logs `3 3 3` instead of `0 1 2` is due to the combination of **Scope** and the **Event Loop**.\n\n1.  **Scope (`var`):** The `var` keyword declares a variable with **function scope** (or global scope in this case), not block scope. This means there is only **one single instance** of the variable `i` shared across all iterations of the loop.\n2.  **The Event Loop (`setTimeout`):** The `setTimeout` function is asynchronous. When you call it, you are telling the browser: *\"Wait until the current script is finished, then run this function.\"*\n3.  **The Race:** The `for` loop runs to completion almost instantly. By the time the loop finishes, the value of the single shared variable `i` has been incremented to `3` (the condition that broke the loop). \n4.  **The Execution:** When the three `setTimeout` callbacks finally move from the Task Queue to the Call Stack to execute, they all look at that same single variable `i`, which is now `3`.\n\n---\n\n### Fix 1: Use `let` (Block Scoping)\n\nThe modern and most concise way to fix this is to replace `var` with `let`. \n\n```javascript\nfor (let i = 0; i < 3; i++) { \n  setTimeout(() => console.log(i), 0); \n}\n```\n\n**Why it works:**\nUnlike `var`, the `let` keyword is **block-scoped**. In a `for` loop, JavaScript creates a **new lexical environment** for every single iteration. This means each time the loop runs, a new variable `i` is created and \"captured\" by the specific `setTimeout` callback associated with that iteration. Each callback holds onto its own unique version of `i`.\n\n---\n\n### Fix 2: Use an IIFE (Immediately Invoked Function Expression)\n\nIf you are working in an older environment (ES5) where `let` is not available, you can use a closure to \"lock in\" the value.\n\n```javascript\nfor (var i = 0; i < 3; i++) {\n  (function(capturedI) {\n    setTimeout(() => console.log(capturedI), 0);\n  })(i);\n",
       "created_at": "2026-12-03 12:57:32"
     },
@@ -1067,7 +1085,7 @@
       "output_tokens": 512,
       "usage_source": "reported",
       "tokens_per_sec": 54.71473967224756,
-      "cost_usd": null,
+      "cost_usd": 0.0001606,
       "output_text": "### The Explanation\n\nThe reason this happens is due to the combination of **Function Scoping** and the **JavaScript Event Loop**.\n\n1.  **Scope (`var`):** The keyword `var` is function-scoped (or global), not block-scoped. This means there is only **one single variable `i`** shared by all iterations of the loop. Every time the loop runs, it updates that same single variable.\n2.  **The Event Loop (`setTimeout`):** `setTimeout` is an asynchronous function. Even with a delay of `0`, the callback function is sent to the **Task Queue**. It will not execute until the current execution context (the `for` loop) has completely finished.\n3.  **The Result:** By the time the loop finishes and the first `console.log` is allowed to run, the loop has already completed its final iteration. At that point, the shared variable `i` has been incremented to `3`. Therefore, all three callbacks look at the same variable `i` and print `3`.\n\n---\n\n### Fix 1: Use `let` (Block Scoping)\n\nThe simplest and most modern way to fix this is to replace `var` with `let`. \n\n```javascript\nfor (let i = 0; i < 3; i++) { \n  setTimeout(() => console.log(i), 0); \n}\n```\n\n**Why it works:**\nUnlike `var`, the `let` keyword is **block-scoped**. In a `for` loop, JavaScript creates a **new lexical environment** for every single iteration. This means each time the loop runs, a new, unique variable `i` is created and \"captured\" by the `setTimeout` closure. When the callbacks run, they each refer to their own distinct version of `i` (0, 1, and 2).\n\n---\n\n### Fix 2: Use an IIFE (Immediately Invoked Function Expression)\n\nIf you are working in an older environment (ES5) where `let` is not available, you can use an IIFE to create a new scope manually.\n\n```javascript\nfor (var i = 0; i < 3; i++) {\n  (function(currentI) {\n    setTimeout(() => console.log(currentI), 0);\n  })(i);\n}\n```\n\n**Why it works:**\nBy wrapping",
       "created_at": "2026-12-03 12:57:36"
     },
@@ -1087,7 +1105,7 @@
       "output_tokens": 512,
       "usage_source": "reported",
       "tokens_per_sec": 44.31291784599216,
-      "cost_usd": null,
+      "cost_usd": 0.00021260000000000002,
       "output_text": "To solve this, we use a Common Table Expression (CTE) to first aggregate the total revenue per customer, and then apply the `RANK()` (or `DENSE_RANK()`) window function partitioned by the region.\n\n```sql\nWITH CustomerRevenue AS (\n    -- Step 1: Calculate total revenue per customer and join with region\n    SELECT \n        c.region,\n        c.name,\n        SUM(o.amount) AS total_revenue\n    FROM customers c\n    JOIN orders o ON c.id = o.customer_id\n    GROUP BY c.region, c.id, c.name\n),\nRankedCustomers AS (\n    -- Step 2: Rank customers within each region based on revenue\n    SELECT \n        region,\n        name,\n        total_revenue,\n        RANK() OVER (PARTITION BY region ORDER BY total_revenue DESC) as revenue_rank\n    FROM CustomerRevenue\n)\n-- Step 3: Filter for the top 3\nSELECT \n    region,\n    name,\n    total_revenue\nFROM RankedCustomers\nWHERE revenue_rank <= 3\nORDER BY region, revenue_rank;\n```\n\n### Explanation:\n\n1.  **`CustomerRevenue` CTE**: \n    *   We `JOIN` the `customers` and `orders` tables.\n    *   We use `SUM(o.amount)` grouped by the customer to get their lifetime value.\n    *   We include `region` in the grouping so it is available for the window function in the next step.\n2.  **`RankedCustomers` CTE**:\n    *   We use the window function `RANK()`.\n    *   `PARTITION BY region`: This tells PostgreSQL to \"restart\" the ranking calculation every time it encounters a new region.\n    *   `ORDER BY total_revenue DESC`: This ensures the highest spender gets rank #1.\n3.  **Final Select**:\n    *   We filter the results where the rank is less than or equal to 3.\n    *   We use `ORDER BY region, revenue_rank` to make the output readable.\n\n**Note on Ranking Functions:**\n*   **`RANK()`**: If two customers have the same revenue, they get the same rank (e.g., 1, 2, 2, 4).\n*   **`DENSE_",
       "created_at": "2026-12-03 12:57:45"
     },
@@ -1107,7 +1125,7 @@
       "output_tokens": 500,
       "usage_source": "reported",
       "tokens_per_sec": 54.785233212393656,
-      "cost_usd": null,
+      "cost_usd": 0.000156,
       "output_text": "To solve this, we use a **Common Table Expression (CTE)** to first aggregate the total revenue per customer, and then apply the `DENSE_RANK()` (or `ROW_NUMBER()`) window function partitioned by the region.\n\n```sql\nWITH CustomerRevenue AS (\n    -- Step 1: Calculate total revenue per customer and join with region info\n    SELECT \n        c.region,\n        c.name,\n        SUM(o.amount) AS total_revenue\n    FROM customers c\n    JOIN orders o ON c.id = o.customer_id\n    GROUP BY c.region, c.id, c.name\n),\nRankedCustomers AS (\n    -- Step 2: Rank customers within each region based on revenue\n    SELECT \n        region,\n        name,\n        total_revenue,\n        DENSE_RANK() OVER (PARTITION BY region ORDER BY total_revenue DESC) as revenue_rank\n    FROM CustomerRevenue\n)\n-- Step 3: Filter for the top 3 in each region\nSELECT \n    region,\n    name,\n    total_revenue\nFROM RankedCustomers\nWHERE revenue_rank <= 3\nORDER BY region, revenue_rank;\n```\n\n### Explanation:\n\n1.  **`CustomerRevenue` CTE**: \n    *   We `JOIN` the two tables on the customer ID.\n    *   We use `SUM(o.amount)` and `GROUP BY` to get the total spend for every individual customer.\n2.  **`RankedCustomers` CTE**:\n    *   We use the window function `DENSE_RANK()`. \n    *   `PARTITION BY region`: This tells PostgreSQL to \"restart\" the ranking calculation every time the region changes.\n    *   `ORDER BY total_revenue DESC`: This ensures the highest spender gets rank #1.\n    *   *Note: I used `DENSE_RANK()` instead of `ROW_NUMBER()`. If two customers have the exact same revenue, `DENSE_RANK` will give them the same rank, which is usually preferred in business reporting.*\n3.  **Final Select**:\n    *   We filter the results where the rank is less than or equal to 3.\n    *   We `ORDER BY` region and rank to make the output readable.",
       "created_at": "2026-12-03 12:57:46"
     },
@@ -1127,7 +1145,7 @@
       "output_tokens": 429,
       "usage_source": "reported",
       "tokens_per_sec": 49.795125634265396,
-      "cost_usd": null,
+      "cost_usd": 0.00013389999999999997,
       "output_text": "To implement this with `cancel` and `flush` methods, we must return a function that is augmented with these properties. We use a type intersection to ensure the returned function retains the original signature while adding the new methods.\n\n```typescript\ntype DebouncedFn<T extends (...args: any[]) => void> = T & {\n  cancel: () => void;\n  flush: () => void;\n};\n\nfunction debounce<T extends (...args: any[]) => void>(fn: T, ms: number): DebouncedFn<T> {\n  let timeoutId: ReturnType<typeof setTimeout> | null = null;\n  let lastArgs: Parameters<T> | null = null;\n\n  const debounced = (...args: Parameters<T>) => {\n    lastArgs = args;\n    if (timeoutId) clearTimeout(timeoutId);\n    timeoutId = setTimeout(() => {\n      if (lastArgs) fn(...lastArgs);\n      timeoutId = null;\n      lastArgs = null;\n    }, ms);\n  };\n\n  debounced.cancel = () => {\n    if (timeoutId) clearTimeout(timeoutId);\n    timeoutId = null;\n    lastArgs = null;\n  };\n\n  debounced.flush = () => {\n    if (timeoutId && lastArgs) fn(...lastArgs);\n    debounced.cancel();\n  };\n\n  return debounced as DebouncedFn<T>;\n}\n```\n\n### Key Features:\n1.  **Type Safety**: Uses `Parameters<T>` to ensure the debounced function accepts the exact same arguments as the original.\n2.  **`cancel()`**: Clears the pending timeout and wipes the stored arguments to prevent memory leaks or accidental execution.\n3.  **`flush()`**: Immediately executes the function with the most recent arguments and then cancels the pending timer.\n4.  **Complexity**: $O(1)$ space (excluding the closure) and $O(1)$ time per call.",
       "created_at": "2026-12-03 12:57:55"
     },
@@ -1147,7 +1165,7 @@
       "output_tokens": 424,
       "usage_source": "reported",
       "tokens_per_sec": 43.19012074691664,
-      "cost_usd": null,
+      "cost_usd": 0.00017636000000000003,
       "output_text": "To implement this, we return a function that wraps the original logic while attaching the extra methods to the returned function object.\n\n```typescript\ntype DebouncedFn<T extends (...args: any[]) => void> = {\n  (...args: Parameters<T>): void;\n  cancel(): void;\n  flush(): void;\n};\n\nexport function debounce<T extends (...args: any[]) => void>(\n  fn: T,\n  ms: number\n): DebouncedFn<T> {\n  let timeoutId: ReturnType<typeof setTimeout> | null = null;\n  let lastArgs: Parameters<T> | null = null;\n\n  const debounced = (...args: Parameters<T>) => {\n    lastArgs = args;\n    if (timeoutId) clearTimeout(timeoutId);\n    timeoutId = setTimeout(() => {\n      if (lastArgs) fn(...lastArgs);\n      timeoutId = null;\n      lastArgs = null;\n    }, ms);\n  };\n\n  debounced.cancel = () => {\n    if (timeoutId) clearTimeout(timeoutId);\n    timeoutId = null;\n    lastArgs = null;\n  };\n\n  debounced.flush = () => {\n    if (timeoutId && lastArgs) {\n      fn(...lastArgs);\n    }\n    debounced.cancel();\n  };\n\n  return debounced as DebouncedFn<T>;\n}\n```\n\n### Key Features:\n1.  **Type Safety**: Uses `Parameters<T>` to ensure the debounced function accepts the exact same arguments as the original.\n2.  **`cancel()`**: Clears the pending timer and wipes the stored arguments to prevent memory leaks or accidental execution.\n3.  **`flush()`**: Immediately executes the pending function call (if one exists) and then cancels the timer.\n4.  **Conciseness**: Uses a single closure to manage the state of the timer and the most recent arguments.",
       "created_at": "2026-12-03 12:57:55"
     },
@@ -1167,7 +1185,7 @@
       "output_tokens": 512,
       "usage_source": "reported",
       "tokens_per_sec": 49.366636201365736,
-      "cost_usd": null,
+      "cost_usd": 0.0001591,
       "output_text": "To achieve $O(1)$ time complexity for both `get` and `put` operations without using built-in ordered dictionaries, we must combine two data structures:\n1.  **A Hash Map (Dictionary):** To provide $O(1)$ access to any node by its key.\n2.  **A Doubly Linked List:** To maintain the order of usage. Moving an item to the \"front\" (most recent) or removing the \"tail\" (least recent) is $O(1)$ in a doubly linked list if you have a reference to the node.\n\nHere is the implementation:\n\n```python\nclass Node:\n    def __init__(self, key, value):\n        self.key = key\n        self.value = value\n        self.prev = None\n        self.next = None\n\nclass LRUCache:\n    def __init__(self, capacity: int):\n        self.capacity = capacity\n        self.cache = {}  # Maps key -> Node\n        \n        # Dummy nodes to avoid null checks during insertion/deletion\n        self.head = Node(0, 0)\n        self.tail = Node(0, 0)\n        self.head.next = self.tail\n        self.tail.prev = self.head\n\n    def _remove(self, node):\n        \"\"\"Removes a node from the linked list.\"\"\"\n        prev_node = node.prev\n        next_node = node.next\n        prev_node.next = next_node\n        next_node.prev = prev_node\n\n    def _add_to_front(self, node):\n        \"\"\"Adds a node right after the dummy head (most recent).\"\"\"\n        first_node = self.head.next\n        self.head.next = node\n        node.prev = self.head\n        node.next = first_node\n        first_node.prev = node\n\n    def get(self, key: int) -> int:\n        if key in self.cache:\n            node = self.cache[key]\n            self._remove(node)\n            self._add_to_front(node)\n            return node.value\n        return -1\n\n    def put(self, key: int, value: int) -> None:\n        if key in self.cache:\n            self._remove(self",
       "created_at": "2026-12-03 12:58:06"
     },
@@ -1187,7 +1205,7 @@
       "output_tokens": 512,
       "usage_source": "reported",
       "tokens_per_sec": 44.983794565999766,
-      "cost_usd": null,
+      "cost_usd": 0.00021195000000000003,
       "output_text": "To achieve $O(1)$ time complexity for both `get` and `put` operations without using built-in ordered dictionaries, we must combine two data structures:\n1.  **A Hash Map (Dictionary):** To provide $O(1)$ access to any node by its key.\n2.  **A Doubly Linked List:** To maintain the order of elements. Moving an element to the \"head\" (most recent) or deleting the \"tail\" (least recent) takes $O(1)$ if we have a reference to the node.\n\nHere is the implementation:\n\n```python\nclass Node:\n    \"\"\"A node in the doubly linked list.\"\"\"\n    def __init__(self, key, value):\n        self.key = key\n        self.value = value\n        self.prev = None\n        self.next = None\n\nclass LRUCache:\n    def __init__(self, capacity: int):\n        self.capacity = capacity\n        self.cache = {}  # Maps key -> Node\n        \n        # Dummy Head and Tail to avoid null checks during insertion/deletion\n        self.head = Node(0, 0)\n        self.tail = Node(0, 0)\n        self.head.next = self.tail\n        self.tail.prev = self.head\n\n    def _remove(self, node):\n        \"\"\"Removes a node from the linked list.\"\"\"\n        prev_node = node.prev\n        next_node = node.next\n        prev_node.next = next_node\n        next_node.prev = prev_node\n\n    def _add_to_front(self, node):\n        \"\"\"Adds a node right after the dummy head (most recent position).\"\"\"\n        first_node = self.head.next\n        \n        self.head.next = node\n        node.prev = self.head\n        \n        node.next = first_node\n        first_node.prev = node\n\n    def get(self, key: int) -> int:\n        if key in self.cache:\n            node = self.cache[key]\n            self._remove(node)\n            self._add_to_front(node)\n            return node.value\n        return -1\n\n    def put(self, key: int, value: int) -> None:\n        if",
       "created_at": "2026-12-03 12:58:08"
     },
@@ -1207,7 +1225,7 @@
       "output_tokens": 372,
       "usage_source": "reported",
       "tokens_per_sec": 50.570162222128715,
-      "cost_usd": null,
+      "cost_usd": 0.000117,
       "output_text": "To find the cost of the ball, we can use a simple algebraic approach. Here is the step-by-step reasoning:\n\n### 1. Define the variables\nLet $x$ be the cost of the ball.\nSince the bat costs $1.00 more than the ball, we can represent the cost of the bat as $x + 1.00$.\n\n### 2. Set up the equation\nWe know that the total cost of both items is $1.10. Therefore:\n$$\\text{Cost of Ball} + \\text{Cost of Bat} = \\$1.10$$\n$$x + (x + 1.00) = 1.10$$\n\n### 3. Solve for $x$\nFirst, combine the like terms ($x + x$):\n$$2x + 1.00 = 1.10$$\n\nNext, subtract $1.00$ from both sides of the equation to isolate the term with $x$:\n$$2x = 1.10 - 1.00$$\n$$2x = 0.10$$\n\nFinally, divide both sides by $2$ to find the value of $x$:\n$$x = 0.10 / 2$$\n$$x = 0.05$$\n\n### 4. Verify the answer\n*   **Cost of the ball:** $0.05 (5 cents)\n*   **Cost of the bat ($1.00 more):** $1.05\n*   **Total cost:** $0.05 + $1.05 = $1.10\n\n**The ball costs $0.05 (or 5 cents).**",
       "created_at": "2026-12-03 12:58:14"
     },
@@ -1227,7 +1245,7 @@
       "output_tokens": 357,
       "usage_source": "reported",
       "tokens_per_sec": 41.93622026278762,
-      "cost_usd": null,
+      "cost_usd": 0.00014982000000000003,
       "output_text": "To find the cost of the ball, we can use basic algebra. Here is the step-by-step reasoning:\n\n### 1. Define the variables\nLet **$x$** be the cost of the ball.\nSince the bat costs $1.00 more than the ball, the cost of the bat is **$x + \\$1.00$**.\n\n### 2. Set up the equation\nWe know that the total cost of both items is $1.10. Therefore:\n$$\\text{Cost of Ball} + \\text{Cost of Bat} = \\$1.10$$\n$$x + (x + \\$1.00) = \\$1.10$$\n\n### 3. Solve for $x$\nFirst, combine the like terms ($x + x$):\n$$2x + \\$1.00 = \\$1.10$$\n\nNext, subtract $1.00 from both sides of the equation to isolate the term with $x$:\n$$2x = \\$1.10 - \\$1.00$$\n$$2x = \\$0.10$$\n\nFinally, divide both sides by 2:\n$$x = \\$0.05$$\n\n### 4. Verify the answer\n*   **Cost of the ball ($x$):** $0.05\n*   **Cost of the bat ($x + \\$1.00$):** $1.05\n*   **Total cost:** $\\$0.05 + \\$1.05 = \\$1.10$\n\n**Answer:**\nThe ball costs **$0.05** (or 5 cents).",
       "created_at": "2026-12-03 12:58:17"
     },
@@ -1247,7 +1265,7 @@
       "output_tokens": 375,
       "usage_source": "reported",
       "tokens_per_sec": 47.801978132767715,
-      "cost_usd": null,
+      "cost_usd": 0.0001171,
       "output_text": "To solve this puzzle, you must use more than just **sight**; you must also use **heat**.\n\n### The Solution\n\n1.  **Label the switches:** Call them Switch A, Switch B, and Switch C.\n2.  **The First Action:** Turn **Switch A** to the **ON** position and leave it on for about 5–10 minutes.\n3.  **The Second Action:** After the time has passed, turn **Switch A** to the **OFF** position and immediately turn **Switch B** to the **ON** position.\n4.  **The Final Action:** Leave Switch C alone (OFF) and enter the room.\n\n### The Results\n\nOnce inside the room, examine the three bulbs:\n\n*   **The bulb that is ON** is controlled by **Switch B** (the one you just turned on).\n*   **The bulb that is OFF but HOT to the touch** is controlled by **Switch A** (the one you left on for a while and then turned off).\n*   **The bulb that is OFF and COLD** is controlled by **Switch C** (the one you never touched).\n\n---\n\n### The Logic\nThe logic relies on the fact that incandescent light bulbs produce two types of energy: **light** and **heat**. \n\nBy using time as a variable, you create three distinct physical states for the bulbs:\n1.  **State 1:** Emitting light (Active).\n2.  **State 2:** Emitting heat but no light (Residual energy).\n3.  **State 3:** Emitting neither light nor heat (Inactive).\n\nBecause each switch results in a unique physical state, you can map all three switches to the three bulbs with only one trip into the room.",
       "created_at": "2026-12-03 12:58:23"
     },
@@ -1267,7 +1285,7 @@
       "output_tokens": 285,
       "usage_source": "reported",
       "tokens_per_sec": 42.49580241726295,
-      "cost_usd": null,
+      "cost_usd": 0.00011998,
       "output_text": "To solve this puzzle, you must use two different properties of a lightbulb: **light** and **heat**.\n\n### The Solution\n\n1.  **Label the switches** 1, 2, and 3.\n2.  **Turn Switch 1 ON** and leave it on for about 5–10 minutes.\n3.  **Turn Switch 1 OFF** and immediately **turn Switch 2 ON**.\n4.  **Enter the room.**\n\n### The Logic\n\nOnce you are inside the room, examine the three bulbs. Each bulb will be in a different state, allowing you to identify its switch:\n\n*   **The bulb that is ON** is controlled by **Switch 2** (the one currently in the \"on\" position).\n*   **The bulb that is OFF but HOT to the touch** is controlled by **Switch 1** (the one you left on long enough to heat up the filament/glass, then turned off).\n*   **The bulb that is OFF and COLD** is controlled by **Switch 3** (the one you never touched).\n\n***\n\n**Summary Table:**\n\n| Bulb State | Switch |\n| :--- | :--- |\n| Lit | Switch 2 |\n| Unlit + Warm | Switch 1 |\n| Unlit + Cold | Switch 3 |",
       "created_at": "2026-12-03 12:58:25"
     },
@@ -1287,7 +1305,7 @@
       "output_tokens": 512,
       "usage_source": "reported",
       "tokens_per_sec": 51.019789238349006,
-      "cost_usd": null,
+      "cost_usd": 0.0001604,
       "output_text": "In this scenario, the most critical clue is that **CPU utilization is low (40%) while latency has nearly quadrupled.** This indicates that the service is not \"compute-bound\" (it isn't struggling to process instructions), but rather \"waiting-bound.\" The threads are likely blocked, waiting for a resource to become available.\n\nHere are the three most likely bottlenecks and how to confirm them:\n\n### 1. Downstream Dependency / Database Contention\nWhen traffic doubles, the pressure on external systems (databases, third-party APIs, or microservices) increases. Even if your service's CPU is low, it may be spending most of its time waiting for a response from a dependency that has hit its own limit (e.g., connection pool exhaustion, lock contention, or disk I/O saturation).\n\n*   **How to confirm:**\n    *   **Distributed Tracing:** Use tools like Jaeger or Honeycomb to look at trace spans. If the \"gap\" in the timeline occurs during a call to an external service, the bottleneck is downstream.\n    *   **Dependency Metrics:** Check the latency and error rates of the downstream database or API. If their p99 has also spiked, they are the culprit.\n    *   **Database Locks/IOPS:** Check for increased row/table locks or disk I/O wait times on the database server.\n\n### 2. Resource Pool Exhaustion (Connection/Thread Pools)\nYour service likely uses a fixed-size pool for managing connections (to the DB, to a cache) or worker threads (to handle incoming HTTP requests). As traffic doubles, the demand for these \"slots\" increases. If the pool is too small, requests will sit in a queue waiting for a connection to become available, adding massive \"queueing delay\" to the p99 without consuming CPU.\n\n*   **How to confirm:**\n    *   **Pool Metrics:** Monitor metrics such as `active_connections`, `idle_connections`, and specifically `connection_wait_time` or `pool_exhaustion_count`.\n    *   **Thread Dumps:** Take a thread dump (e.g., `jstack` for Java) and look for a large number of threads in a `WAITING` or `TIMED_WAITING` state, specifically blocked on a resource acquisition method.\n    *   **Queue Depth:** Check the length of the application-level request queue or the listen queue (back",
       "created_at": "2026-12-03 12:58:34"
     },
@@ -1307,7 +1325,7 @@
       "output_tokens": 512,
       "usage_source": "reported",
       "tokens_per_sec": 44.369563979513316,
-      "cost_usd": null,
+      "cost_usd": 0.00021364000000000002,
       "output_text": "This scenario is a classic \"non-linear latency spike\" where the CPU is not the limiting factor. Since CPU is only at 40%, the system is likely experiencing **contention** or **waiting** rather than exhaustion of compute resources.\n\nHere are the three most likely bottlenecks and how to confirm them:\n\n### 1. Downstream Dependency Saturation (I/O Bound)\nWhen traffic doubles, the service itself might be fine, but the databases, third-party APIs, or internal microservices it calls may have hit a throughput limit or a connection limit. The latency increase is the result of the service waiting for these external responses.\n\n*   **How to confirm:**\n    *   **Distributed Tracing:** Use tools like Jaeger or Honeycomb to look at the span breakdown of a p99 request. If the \"self-time\" of your service is low but the time spent in a downstream call (e.g., `SQL SELECT` or `HTTP GET`) has increased from 50ms to 700ms, the bottleneck is downstream.\n    *   **Dependency Metrics:** Check the latency and error rates of the downstream systems. If their p99 matches your p99 spike, they are the culprit.\n\n### 2. Resource Contention / Lock Contention (Concurrency Bound)\nAs request volume increases, the number of concurrent threads or processes increases. If the code uses shared resources (e.g., a global mutex, a shared cache, or a single-threaded event loop), threads will spend more time in a \"Blocked\" or \"Waiting\" state rather than \"Running.\" This explains why CPU remains low: the cores are idle, waiting for a lock to be released.\n\n*   **How to confirm:**\n    *   **Thread Dump Analysis:** Take multiple thread dumps during the latency spike. Look for a high number of threads in `BLOCKED` or `WAITING` states, specifically looking for the same monitor/lock ID being contested.\n    *   **Profiling (Off-CPU Analysis):** Use an eBPF-based profiler (like `bcc` tools) to perform **Off-CPU profiling**. This measures where the CPU is *not* working. If the profiler shows significant time spent in `syscalls` (like `futex`) or waiting on semaphores, you have lock contention.\n\n### 3. Connection Pool or Thread Pool Exhaustion (Queueing Bound)\nThe",
       "created_at": "2026-12-03 12:58:38"
     },
@@ -1327,7 +1345,7 @@
       "output_tokens": 288,
       "usage_source": "reported",
       "tokens_per_sec": 50.535928236446374,
-      "cost_usd": null,
+      "cost_usd": 0.00009109999999999999,
       "output_text": "To order the five individuals from shortest to tallest, we can analyze the relationships provided step-by-step.\n\n### Step 1: Establish the relationship between Alice, Bob, and Carol\n*   **Clue 1:** \"Alice is taller than Bob.\" $\\rightarrow$ (Bob < Alice)\n*   **Clue 2:** \"Carol is shorter than Bob.\" $\\rightarrow$ (Carol < Bob)\n*   **Combined:** Since Carol is shorter than Bob, and Bob is shorter than Alice, the order is: **Carol < Bob < Alice**.\n\n### Step 2: Integrate Dana into the sequence\n*   **Clue 3:** \"Dana is taller than Alice...\" $\\rightarrow$ (Alice < Dana)\n*   **Combined with Step 1:** We now have **Carol < Bob < Alice < Dana**.\n\n### Step 3: Integrate Eve into the sequence\n*   **Clue 4:** \"...but [Dana is] shorter than Eve.\" $\\rightarrow$ (Dana < Eve)\n*   **Combined with Step 2:** We add Eve to the end of the existing chain: **Carol < Bob < Alice < Dana < Eve**.\n\n***\n\n### Final Order (Shortest to Tallest):\n1. **Carol**\n2. **Bob**\n3. **Alice**\n4. **Dana**\n5. **Eve**",
       "created_at": "2026-12-03 12:58:43"
     },
@@ -1347,7 +1365,7 @@
       "output_tokens": 275,
       "usage_source": "reported",
       "tokens_per_sec": 42.35209893524518,
-      "cost_usd": null,
+      "cost_usd": 0.00011611,
       "output_text": "To order the five individuals from shortest to tallest, we can analyze the relationships provided step-by-step:\n\n### Step 1: Establish the relationship between Alice, Bob, and Carol\n*   **Clue 1:** \"Alice is taller than Bob.\" ($Bob < Alice$)\n*   **Clue 2:** \"Carol is shorter than Bob.\" ($Carol < Bob$)\n*   **Combined Result:** From these two clues, we know the order of these three is: **Carol < Bob < Alice**.\n\n### Step 2: Integrate Dana into the order\n*   **Clue 3:** \"Dana is taller than Alice...\" ($Alice < Dana$)\n*   **Combined Result:** Adding Dana to our previous chain, we get: **Carol < Bob < Alice < Dana**.\n\n### Step 3: Integrate Eve into the order\n*   **Clue 4:** \"...but [Dana is] shorter than Eve.\" ($Dana < Eve$)\n*   **Final Result:** Adding Eve to the end of the chain, we get: **Carol < Bob < Alice < Dana < Eve**.\n\n***\n\n### Final Order (Shortest to Tallest):\n1. **Carol**\n2. **Bob**\n3. **Alice**\n4. **Dana**\n5. **Eve**",
       "created_at": "2026-12-03 12:58:45"
     },
@@ -1367,7 +1385,7 @@
       "output_tokens": 454,
       "usage_source": "reported",
       "tokens_per_sec": 48.55423391097577,
-      "cost_usd": null,
+      "cost_usd": 0.0001426,
       "output_text": "I would build **Feature A** first.\n\n### The Argument: Velocity and Learning\nIn a product environment, the goal is to maximize the **rate of learning** and **value delivery** per unit of time.\n\n1.  **Higher ROI on Time:** Feature A delivers a 1.5% retention boost per week ($3\\% / 2 \\text{ weeks}$), whereas Feature B delivers only 1.6% per week ($8\\% / 5 \\text{ weeks}$). While the rates are nearly identical, Feature A allows you to realize gains 2.5 weeks sooner.\n2.  **Reduced Opportunity Cost:** By shipping Feature A in 2 weeks, you gain 3 weeks of \"realized\" retention data. You can use those 3 weeks to validate if the +3% is real or if the market responds differently, allowing you to pivot or double down before committing to the longer cycle of Feature B.\n3.  **Risk Mitigation:** Feature B is a \"big bang\" release. If it fails after 5 weeks, you have wasted a month of engineering capacity. Feature A provides a \"quick win\" that builds momentum and provides immediate feedback.\n\n### What extra data would change my mind?\nI would switch to **Feature B** if any of the following were true:\n\n*   **The \"Threshold\" Effect:** If data suggests that a +3% boost is statistically insignificant or below a critical threshold required to reach profitability/growth targets, whereas +8% is a \"game changer.\"\n*   **Resource Dependency:** If Feature B is a prerequisite for other high-value features (a platform dependency), making its long lead time a bottleneck for the entire roadmap.\n*   **Confidence Intervals:** If the +3% for Feature A is a high-variance estimate (e.g., \"could be 0% or 6%\") while the +8% for Feature B is a high-confidence estimate based on rigorous testing.\n*   **Cost of Delay:** If the cost of not having Feature B (e.g., losing a specific segment of users or failing a contractual SLA) outweighs the benefit of the early learning provided by Feature A.",
       "created_at": "2026-12-03 12:58:54"
     },
@@ -1387,7 +1405,7 @@
       "output_tokens": 414,
       "usage_source": "reported",
       "tokens_per_sec": 44.24062762303807,
-      "cost_usd": null,
+      "cost_usd": 0.00017392000000000002,
       "output_text": "I would build **Feature A** first.\n\n### The Argument: Velocity & Learning\nIn a high-uncertainty environment, the goal is to maximize the **rate of learning** and **value delivery**.\n\n1.  **Higher ROI on Time:** Feature A delivers a 3% lift in just 2 weeks, whereas Feature B takes 5 weeks for an 8% lift. On a \"retention per week\" basis, Feature A is more efficient (1.5% per week vs. 1.6% per week—the difference is negligible, but the speed of delivery is the differentiator).\n2.  **Reduced Opportunity Cost:** By shipping A in 2 weeks, you realize value immediately and free up the engineer to pivot or iterate based on real user feedback while Feature B is still in development.\n3.  **Risk Mitigation:** Feature B is a larger \"bet.\" If the 8% assumption is wrong, you have wasted 5 weeks of engineering capacity. Feature A allows you to validate your hypothesis quickly with minimal sunk cost.\n\n### What extra data would change my mind?\nI would pivot to **Feature B** if any of the following were true:\n\n*   **The \"Floor\" Effect:** If our current retention is so low that a 3% lift is statistically insignificant or fails to move the needle on North Star metrics, the larger 8% jump becomes necessary.\n*   **Implementation Certainty:** If Feature A is a \"guess\" (high uncertainty) and Feature B is a \"proven requirement\" (low uncertainty), I would prioritize the certainty of the larger impact.\n*   **Strategic Sequencing:** If Feature B is a foundational component that enables multiple other high-impact features, the long-term compounding value outweighs the short-term speed of Feature A.\n*   **Cost of Delay:** If we are currently in a \"churn crisis\" where we need a massive intervention immediately to survive, the larger magnitude of B might be required despite the delay.",
       "created_at": "2026-12-03 12:58:56"
     },
@@ -1407,7 +1425,7 @@
       "output_tokens": 65,
       "usage_source": "reported",
       "tokens_per_sec": 49.90947668665974,
-      "cost_usd": null,
+      "cost_usd": 0.000028,
       "output_text": "```json\n{\n  \"name\": \"Priya Raman\",\n  \"email\": \"priya.raman@northwindlabs.io\",\n  \"company\": \"Northwind Labs\",\n  \"meeting_date\": \"2025-03-14\"\n}\n```",
       "created_at": "2026-12-03 12:58:56"
     },
@@ -1427,7 +1445,7 @@
       "output_tokens": 65,
       "usage_source": "reported",
       "tokens_per_sec": 43.799835572680216,
-      "cost_usd": null,
+      "cost_usd": 0.00003705,
       "output_text": "```json\n{\n  \"name\": \"Priya Raman\",\n  \"email\": \"priya.raman@northwindlabs.io\",\n  \"company\": \"Northwind Labs\",\n  \"meeting_date\": \"2025-03-14\"\n}\n```",
       "created_at": "2026-12-03 12:58:58"
     },
@@ -1447,7 +1465,7 @@
       "output_tokens": 142,
       "usage_source": "reported",
       "tokens_per_sec": 44.71599917519613,
-      "cost_usd": null,
+      "cost_usd": 0.00006941000000000001,
       "output_text": "```json\n{\n  \"items\": [\n    {\n      \"sku\": \"KB-221\",\n      \"qty\": 3,\n      \"unit_price\": 49.5\n    },\n    {\n      \"sku\": \"MS-90\",\n      \"qty\": 2,\n      \"unit_price\": 19.99\n    },\n    {\n      \"sku\": \"HD-7\",\n      \"qty\": 1,\n      \"unit_price\": 34.0\n    }\n  ],\n  \"total\": 222.48\n}\n```",
       "created_at": "2026-12-03 12:59:02"
     },
@@ -1467,7 +1485,7 @@
       "output_tokens": 81,
       "usage_source": "reported",
       "tokens_per_sec": 45.4735823497022,
-      "cost_usd": null,
+      "cost_usd": 0.00004514,
       "output_text": "```json\n{\n  \"severity\": \"high\",\n  \"component\": \"payments-api\",\n  \"summary\": \"A bad deployment of v3.4.1 caused 8% of checkout requests to return 502 errors, resulting in failed payments for some customers. The issue was resolved via rollback.\",\n  \"customer_impact\": true\n}\n```",
       "created_at": "2026-12-03 12:59:04"
     },
@@ -1487,7 +1505,7 @@
       "output_tokens": 111,
       "usage_source": "reported",
       "tokens_per_sec": 45.18043092602157,
-      "cost_usd": null,
+      "cost_usd": 0.00005688000000000001,
       "output_text": "```json\n[\n  {\n    \"date\": \"2024-09-02\",\n    \"event\": \"the beta opened\"\n  },\n  {\n    \"date\": \"2024-11-15\",\n    \"event\": \"the pricing change took effect\"\n  },\n  {\n    \"date\": \"2025-01-20\",\n    \"event\": \"general availability is planned\"\n  }\n]\n```",
       "created_at": "2026-12-03 12:59:07"
     },
@@ -1507,7 +1525,7 @@
       "output_tokens": 66,
       "usage_source": "reported",
       "tokens_per_sec": 47.979463018279844,
-      "cost_usd": null,
+      "cost_usd": 0.00003446,
       "output_text": "```json\n{\n  \"language\": \"TypeScript\",\n  \"framework\": \"Next.js\",\n  \"version\": \"14.2\",\n  \"dependencies\": [\n    \"zod\",\n    \"drizzle-orm\",\n    \"tailwindcss\"\n  ]\n}\n```",
       "created_at": "2026-12-03 12:59:09"
     },
@@ -1527,7 +1545,7 @@
       "output_tokens": 34,
       "usage_source": "reported",
       "tokens_per_sec": 45.52007304178436,
-      "cost_usd": null,
+      "cost_usd": 0.000026600000000000003,
       "output_text": "Streaming responses reduce perceived latency by displaying output incrementally as the model generates it. However, this approach increases technical complexity because clients must manage event streams and potential connection interruptions.",
       "created_at": "2026-12-03 12:59:11"
     },
@@ -1547,7 +1565,7 @@
       "output_tokens": 119,
       "usage_source": "reported",
       "tokens_per_sec": 42.819366430139155,
-      "cost_usd": null,
+      "cost_usd": 0.00006112000000000001,
       "output_text": "Here are three bullet points for a busy engineer:\n\n* **Performance vs. Complexity:** Caches accelerate read-heavy workloads by reducing origin latency, but they introduce the complexity of **cache invalidation**.\n* **The Stale Data Risk:** Invalidation is the hardest part; you must choose between **TTL (Time-to-Live)** for eventual consistency or **explicit purges** for immediate updates to avoid subtle bugs.\n* **The Availability Trap:** Caches improve availability by masking origin failures, but this can **hide underlying system issues** until the cached entries expire.",
       "created_at": "2026-12-03 12:59:14"
     },
@@ -1567,7 +1585,7 @@
       "output_tokens": 58,
       "usage_source": "reported",
       "tokens_per_sec": 43.36199053749985,
-      "cost_usd": null,
+      "cost_usd": 0.00003646,
       "output_text": "We are moving our job queue to a managed vendor service to reduce manual maintenance and on-call workloads. While this increases costs by 12%, it significantly lowers operational risk. The transition will occur in three controlled phases starting next sprint, each including a rollback plan to ensure stability.",
       "created_at": "2026-12-03 12:59:16"
     },
@@ -1587,7 +1605,7 @@
       "output_tokens": 97,
       "usage_source": "reported",
       "tokens_per_sec": 44.49653422983882,
-      "cost_usd": null,
+      "cost_usd": 0.000049850000000000006,
       "output_text": "**TL;DR:** The team proposes migrating from REST to a GraphQL gateway to optimize data fetching for mobile clients, though this introduces new architectural complexities.\n\n**Risks:**\n1. **Single Point of Failure:** The gateway becomes a critical shared component, meaning any outage or performance issue impacts all clients.\n2. **Increased Complexity in Caching and Cost Management:** Existing URL-based caching strategies will require significant rework, and unpredictable query costs make resource management more difficult.",
       "created_at": "2026-12-03 12:59:19"
     },
@@ -1607,7 +1625,7 @@
       "output_tokens": 70,
       "usage_source": "reported",
       "tokens_per_sec": 45.307371115303845,
-      "cost_usd": null,
+      "cost_usd": 0.00004035,
       "output_text": "The primary trade-off involves balancing performance against efficiency. Larger models offer superior reasoning and coding capabilities but incur higher costs and slower response times. Conversely, smaller models are faster and more economical, performing adequately on simpler tasks. To optimize this, many teams use a routing strategy, directing easy queries to small models and reserving larger models for complex challenges.",
       "created_at": "2026-12-03 12:59:21"
     },
@@ -1627,7 +1645,7 @@
       "output_tokens": 512,
       "usage_source": "reported",
       "tokens_per_sec": 47.45706693353086,
-      "cost_usd": null,
+      "cost_usd": 0.00021091000000000003,
       "output_text": "Here is the Python implementation for merging overlapping intervals.\n\n```python\nfrom typing import List\n\ndef merge_intervals(intervals: List[List[int]]) -> List[List[int]]:\n    \"\"\"\n    Merges all overlapping intervals in a given list.\n\n    Args:\n        intervals (List[List[int]]): A list of intervals where each interval \n                                     is represented as [start, end].\n\n    Returns:\n        List[List[int]]: A list of merged, non-overlapping intervals.\n    \"\"\"\n    # If there are no intervals or only one, no merging is needed\n    if not intervals or len(intervals) <= 1:\n        return intervals\n\n    # 1. Sort the intervals based on the start time\n    # This ensures that we only need to compare the current interval \n    # with the last one we processed.\n    intervals.sort(key=lambda x: x[0])\n\n    merged: List[List[int]] = []\n\n    for interval in intervals:\n        # 2. If the list of merged intervals is empty \n        # OR if the current interval does not overlap with the previous one\n        if not merged or merged[-1][1] < interval[0]:\n            merged.append(interval)\n        else:\n            # 3. There is an overlap, so merge the current interval \n            # with the previous one by updating the end time.\n            merged[-1][1] = max(merged[-1][1], interval[1])\n\n    return merged\n\n# --- Test Cases ---\nif __name__ == \"__main__\":\n    test_cases = [\n        ([[1, 3], [2, 6], [8, 10], [15, 18]], [[1, 6], [8, 10], [15, 18]]),\n        ([[1, 4], [4, 5]], [[1, 5]]),\n        ([[1, 10], [2, 3], [4, 5], [6, 7]], [[1, 10]]),\n        ([[1, 2], [3, 4]], [[1, 2], [3, 4]]),\n        ([], []),\n    ]\n\n    for input_val, expected in test_cases:\n        result = merge_",
       "created_at": "2026-12-03 12:59:32"
     },
@@ -1647,7 +1665,7 @@
       "output_tokens": 512,
       "usage_source": "reported",
       "tokens_per_sec": 43.817322990856056,
-      "cost_usd": null,
+      "cost_usd": 0.0002139,
       "output_text": "### The Explanation\n\nThe reason this code logs `3 3 3` instead of `0 1 2` is due to the combination of **Scope** and the **Event Loop**.\n\n1.  **Scope (`var`):** The keyword `var` is function-scoped (or global), not block-scoped. This means there is only **one single instance** of the variable `i` shared across all iterations of the loop. Every time the loop runs, it updates that same single variable.\n2.  **The Event Loop (`setTimeout`):** The `setTimeout` function is asynchronous. It tells the browser: *\"Wait until the current script is finished, then run this function.\"* \n3.  **The Race:** The loop runs to completion almost instantly. By the time the first `setTimeout` callback actually executes, the loop has already finished. At the moment the loop finishes, the value of the shared variable `i` has been incremented to `3`. \n\nWhen the three callbacks finally run, they all look at that same single variable `i`, which is now `3`.\n\n---\n\n### Fix 1: Use `let` (Block Scoping)\n\nThe simplest and most modern way to fix this is to replace `var` with `let`. \n\n```javascript\nfor (let i = 0; i < 3; i++) { \n  setTimeout(() => console.log(i), 0); \n}\n```\n\n**Why it works:**\nUnlike `var`, the `let` keyword is **block-scoped**. In a `for` loop, JavaScript creates a **new binding** (a new unique variable `i`) for every single iteration of the loop. When the `setTimeout` callback runs, it \"remembers\" the specific version of `i` that existed during that specific loop cycle.\n\n---\n\n### Fix 2: Use an IIFE (Immediately Invoked Function Expression)\n\nIf you are working in an older environment (ES5) where `let` is not available, you can use a closure to \"capture\" the value.\n\n```javascript\nfor (var i = 0; i < 3; i++) {\n  (function(capturedI) {\n    setTimeout(() => console.log(capturedI), 0);\n  })(i);\n}\n```\n\n**Why it works:**\nWe wrap the `setTimeout` inside a function that",
       "created_at": "2026-12-03 12:59:45"
     },
@@ -1667,7 +1685,7 @@
       "output_tokens": 142,
       "usage_source": "reported",
       "tokens_per_sec": 52.46147179282426,
-      "cost_usd": null,
+      "cost_usd": 0.000052300000000000004,
       "output_text": "```json\n{\n  \"items\": [\n    {\n      \"sku\": \"KB-221\",\n      \"qty\": 3,\n      \"unit_price\": 49.5\n    },\n    {\n      \"sku\": \"MS-90\",\n      \"qty\": 2,\n      \"unit_price\": 19.99\n    },\n    {\n      \"sku\": \"HD-7\",\n      \"qty\": 1,\n      \"unit_price\": 34.0\n    }\n  ],\n  \"total\": 222.48\n}\n```",
       "created_at": "2026-12-03 12:59:52"
     },
@@ -1687,7 +1705,7 @@
       "output_tokens": 81,
       "usage_source": "reported",
       "tokens_per_sec": 55.05209269864054,
-      "cost_usd": null,
+      "cost_usd": 0.0000341,
       "output_text": "```json\n{\n  \"severity\": \"high\",\n  \"component\": \"payments-api\",\n  \"summary\": \"A bad deployment of v3.4.1 caused 502 errors for approximately 8% of checkout requests between 02:14 and 02:41 UTC.\",\n  \"customer_impact\": true\n}\n```",
       "created_at": "2026-12-03 12:59:55"
     },
@@ -1707,7 +1725,7 @@
       "output_tokens": 512,
       "usage_source": "reported",
       "tokens_per_sec": 45.345920958705484,
-      "cost_usd": null,
+      "cost_usd": 0.00021260000000000002,
       "output_text": "To solve this, we use a Common Table Expression (CTE) to first aggregate the total revenue per customer, and then apply the `DENSE_RANK()` (or `ROW_NUMBER()`) window function partitioned by the region.\n\n```sql\nWITH CustomerRevenue AS (\n    -- Step 1: Calculate total revenue per customer and join with region\n    SELECT \n        c.region,\n        c.name AS customer_name,\n        SUM(o.amount) AS total_revenue\n    FROM customers c\n    JOIN orders o ON c.id = o.customer_id\n    GROUP BY c.region, c.id, c.name\n),\nRankedCustomers AS (\n    -- Step 2: Rank customers within each region based on revenue\n    SELECT \n        region,\n        customer_name,\n        total_revenue,\n        DENSE_RANK() OVER (\n            PARTITION BY region \n            ORDER BY total_revenue DESC\n        ) as revenue_rank\n    FROM CustomerRevenue\n)\n-- Step 3: Filter for the top 3\nSELECT \n    region,\n    customer_name,\n    total_revenue\nFROM RankedCustomers\nWHERE revenue_rank <= 3\nORDER BY region, revenue_rank;\n```\n\n### Explanation:\n\n1.  **`CustomerRevenue` CTE**: \n    *   We `JOIN` the two tables on the customer ID.\n    *   We use `SUM(o.amount)` and `GROUP BY` to get the total spend for every unique customer.\n2.  **`RankedCustomers` CTE**:\n    *   This is where the **Window Function** is applied.\n    *   `PARTITION BY region`: This tells PostgreSQL to \"reset\" the ranking calculation every time the region changes.\n    *   `ORDER BY total_revenue DESC`: This ensures the highest spender gets rank #1.\n    *   `DENSE_RANK()`: I chose `DENSE_RANK()` instead of `ROW_NUMBER()`. If two customers in the same region have the exact same revenue, `DENSE_RANK` will give them the same rank (e.g., both are #1), ensuring you don't arbitrarily exclude someone tied for 3rd place.\n3.  **Final Select**:\n    *   We filter the results where the rank is 3 or less.\n    ",
       "created_at": "2026-12-03 12:59:57"
     },
@@ -1727,7 +1745,7 @@
       "output_tokens": 111,
       "usage_source": "reported",
       "tokens_per_sec": 51.33945333843432,
-      "cost_usd": null,
+      "cost_usd": 0.0000429,
       "output_text": "```json\n[\n  {\n    \"date\": \"2024-09-02\",\n    \"event\": \"the beta opened\"\n  },\n  {\n    \"date\": \"2024-11-15\",\n    \"event\": \"the pricing change took effect\"\n  },\n  {\n    \"date\": \"2025-01-20\",\n    \"event\": \"general availability is planned\"\n  }\n]\n```",
       "created_at": "2026-12-03 12:59:57"
     },
@@ -1747,7 +1765,7 @@
       "output_tokens": 66,
       "usage_source": "reported",
       "tokens_per_sec": 47.980373222345605,
-      "cost_usd": null,
+      "cost_usd": 0.000026,
       "output_text": "```json\n{\n  \"language\": \"TypeScript\",\n  \"framework\": \"Next.js\",\n  \"version\": \"14.2\",\n  \"dependencies\": [\n    \"zod\",\n    \"drizzle-orm\",\n    \"tailwindcss\"\n  ]\n}\n```",
       "created_at": "2026-12-03 12:59:59"
     },
@@ -1767,7 +1785,7 @@
       "output_tokens": 43,
       "usage_source": "reported",
       "tokens_per_sec": 45.90646077691998,
-      "cost_usd": null,
+      "cost_usd": 0.000022899999999999998,
       "output_text": "Streaming responses reduce perceived latency by displaying output incrementally as it is generated rather than waiting for the entire process to finish. However, this approach introduces technical complexity, requiring clients to manage event streams and potential connection interruptions.",
       "created_at": "2026-12-03 13:00:01"
     },
@@ -1787,7 +1805,7 @@
       "output_tokens": 128,
       "usage_source": "reported",
       "tokens_per_sec": 51.6117621824289,
-      "cost_usd": null,
+      "cost_usd": 0.0000488,
       "output_text": "Here are three key takeaways for a busy engineer:\n\n*   **Primary Benefit:** Caches improve performance by reducing latency for repeated requests, making them most effective for **read-heavy workloads**.\n*   **The Main Risk (Invalidation):** The biggest challenge is preventing **stale data**. You must choose a strategy—such as Time-to-Live (TTL) or explicit purges—to ensure data consistency.\n*   **The Availability Trade-off:** Caches can improve uptime by masking origin failures, but this can be dangerous as it may **hide underlying system issues** until the cached data expires.",
       "created_at": "2026-12-03 13:00:04"
     },
@@ -1807,7 +1825,7 @@
       "output_tokens": 57,
       "usage_source": "reported",
       "tokens_per_sec": 50.2432400860654,
-      "cost_usd": null,
+      "cost_usd": 0.000027299999999999996,
       "output_text": "We are migrating our job queue to a managed service to reduce manual maintenance and on-call workload. While this increases costs by 12%, it significantly lowers operational risk. The transition will occur in three controlled phases starting next sprint, each including a rollback plan to ensure stability.",
       "created_at": "2026-12-03 13:00:06"
     },
@@ -1827,7 +1845,7 @@
       "output_tokens": 88,
       "usage_source": "reported",
       "tokens_per_sec": 53.50587399169758,
-      "cost_usd": null,
+      "cost_usd": 0.0000349,
       "output_text": "**TL;DR:** The team proposes migrating from REST to a GraphQL gateway to optimize data fetching for mobile clients, despite potential architectural complexities.\n\n**Risks:**\n1. **Single Point of Failure:** The gateway becomes a critical shared component that, if compromised or down, affects all clients.\n2. **Operational Complexity:** Unpredictable query costs and the need to rework existing URL-based caching layers increase technical overhead.",
       "created_at": "2026-12-03 13:00:08"
     },
@@ -1847,7 +1865,7 @@
       "output_tokens": 453,
       "usage_source": "reported",
       "tokens_per_sec": 45.01681173749234,
-      "cost_usd": null,
+      "cost_usd": 0.00018796,
       "output_text": "To implement this with `cancel` and `flush` methods, we need to return a function that is decorated with these extra properties. We use a type intersection to tell TypeScript that the returned function has these additional methods.\n\n```typescript\ntype DebouncedFn<T extends (...args: any[]) => void> = {\n  (...args: Parameters<T>): void;\n  cancel(): void;\n  flush(): void;\n};\n\nfunction debounce<T extends (...args: any[]) => void>(fn: T, ms: number): DebouncedFn<T> {\n  let timeoutId: ReturnType<typeof setTimeout> | null = null;\n  let lastArgs: Parameters<T> | null = null;\n\n  const debounced = (...args: Parameters<T>) => {\n    lastArgs = args;\n    if (timeoutId) clearTimeout(timeoutId);\n    timeoutId = setTimeout(() => {\n      if (lastArgs) fn(...lastArgs);\n      timeoutId = null;\n      lastArgs = null;\n    }, ms);\n  };\n\n  debounced.cancel = () => {\n    if (timeoutId) clearTimeout(timeoutId);\n    timeoutId = null;\n    lastArgs = null;\n  };\n\n  debounced.flush = () => {\n    if (timeoutId && lastArgs) {\n      fn(...lastArgs);\n    }\n    debounced.cancel();\n  };\n\n  return debounced as DebouncedFn<T>;\n}\n```\n\n### Key Features:\n1.  **Type Safety**: Uses `Parameters<T>` to ensure the debounced function accepts the exact same arguments as the original.\n2.  **`cancel()`**: Immediately clears the pending timeout and wipes the stored arguments to prevent memory leaks or accidental execution.\n3.  **`flush()`**: Executes the pending function call immediately (if one is scheduled) and then cancels the timer.\n4.  **Conciseness**: Uses a type intersection (`DebouncedFn<T>`) to allow the returned function to be treated as both a callable function and an object with methods.",
       "created_at": "2026-12-03 13:00:08"
     },
@@ -1867,7 +1885,7 @@
       "output_tokens": 72,
       "usage_source": "reported",
       "tokens_per_sec": 74.95416183511247,
-      "cost_usd": null,
+      "cost_usd": 0.0000311,
       "output_text": "The primary trade-off is between performance and efficiency. Larger models offer superior reasoning and coding capabilities but incur higher costs and slower response times. Conversely, smaller models are faster and more economical, performing comparably on simple tasks. To optimize this balance, many teams use a routing strategy, employing small models for easy queries and reserving larger models for complex challenges.",
       "created_at": "2026-12-03 13:00:09"
     },
@@ -1887,7 +1905,7 @@
       "output_tokens": 512,
       "usage_source": "reported",
       "tokens_per_sec": 45.69766990353414,
-      "cost_usd": null,
+      "cost_usd": 0.00021195000000000003,
       "output_text": "To achieve $O(1)$ time complexity for both `get` and `put` operations without using built-in ordered dictionaries, the standard approach is to combine a **Hash Map** (for $O(1)$ lookups) with a **Doubly Linked List** (for $O(1)$ reordering and removal).\n\nHere is the implementation:\n\n```python\nclass Node:\n    \"\"\"A node in the doubly linked list.\"\"\"\n    def __init__(self, key, value):\n        self.key = key\n        self.value = value\n        self.prev = None\n        self.next = None\n\nclass LRUCache:\n    def __init__(self, capacity: int):\n        self.capacity = capacity\n        self.cache = {}  # Maps key -> Node\n        \n        # Dummy nodes to simplify boundary conditions (head and tail)\n        self.head = Node(0, 0)\n        self.tail = Node(0, 0)\n        self.head.next = self.tail\n        self.tail.prev = self.head\n\n    def _remove(self, node):\n        \"\"\"Removes a node from the linked list.\"\"\"\n        prev_node = node.prev\n        next_node = node.next\n        prev_node.next = next_node\n        next_node.prev = prev_node\n\n    def _add_to_front(self, node):\n        \"\"\"Adds a node right after the dummy head (most recent).\"\"\"\n        node.next = self.head.next\n        node.prev = self.head\n        self.head.next.prev = node\n        self.head.next = node\n\n    def get(self, key: int) -> int:\n        if key in self.cache:\n            node = self.cache[key]\n            self._remove(node)\n            self._add_to_front(node)\n            return node.value\n        return -1\n\n    def put(self, key: int, value: int) -> None:\n        if key in self.cache:\n            # Update existing key: remove old position, add to front\n            self._remove(self.cache[key])\n        \n        new_node = Node(key, value)\n        self.cache[key] = new_node\n        self",
       "created_at": "2026-12-03 13:00:20"
     },
@@ -1907,7 +1925,7 @@
       "output_tokens": 373,
       "usage_source": "reported",
       "tokens_per_sec": 44.99385652431601,
-      "cost_usd": null,
+      "cost_usd": 0.00015622000000000002,
       "output_text": "To find the cost of the ball, we can use basic algebra. Here is the step-by-step reasoning:\n\n### 1. Define the variables\nLet **$x$** be the cost of the ball.\nSince the bat costs $1.00 more than the ball, the cost of the bat is **$x + \\$1.00$**.\n\n### 2. Set up the equation\nWe know that the total cost of both items is $1.10. Therefore:\n$$\\text{Cost of Ball} + \\text{Cost of Bat} = \\$1.10$$\n$$x + (x + 1.00) = 1.10$$\n\n### 3. Solve for $x$\nFirst, combine the like terms ($x + x$):\n$$2x + 1.00 = 1.10$$\n\nNext, subtract $1.00 from both sides of the equation to isolate the term with $x$:\n$$2x = 1.10 - 1.00$$\n$$2x = 0.10$$\n\nFinally, divide both sides by 2:\n$$x = 0.10 / 2$$\n$$x = 0.05$$\n\n### 4. Verify the result\n*   **Cost of the ball ($x$):** $0.05 (5 cents)\n*   **Cost of the bat ($x + \\$1.00$):** $1.05\n*   **Total cost:** $\\$0.05 + \\$1.05 = \\$1.10$\n\n**Answer:** The ball costs **$0.05** (or 5 cents).",
       "created_at": "2026-12-03 13:00:29"
     },
@@ -1927,7 +1945,7 @@
       "output_tokens": 512,
       "usage_source": "reported",
       "tokens_per_sec": 50.878429527251775,
-      "cost_usd": null,
+      "cost_usd": 0.00015829999999999997,
       "output_text": "Here is the Python implementation for merging overlapping intervals.\n\n```python\nfrom typing import List\n\ndef merge_intervals(intervals: List[List[int]]) -> List[List[int]]:\n    \"\"\"\n    Merges all overlapping [start, end] intervals.\n\n    Args:\n        intervals: A list of lists, where each sub-list represents \n                    an interval [start, end].\n\n    Returns:\n        A list of merged intervals sorted by their start time.\n    \"\"\"\n    # If the list is empty, return an empty list\n    if not intervals:\n        return []\n\n    # 1. Sort the intervals based on the start time\n    # This ensures that if intervals overlap, they are adjacent in the list\n    intervals.sort(key=lambda x: x[0])\n\n    merged: List[List[int]] = []\n\n    for interval in intervals:\n        # 2. If the merged list is empty or the current interval \n        # does not overlap with the previous one, append it.\n        if not merged or merged[-1][1] < interval[0]:\n            merged.append(interval)\n        else:\n            # 3. There is an overlap, so merge the current interval \n            # with the previous one by updating the end time.\n            merged[-1][1] = max(merged[-1][1], interval[1])\n\n    return merged\n\n# --- Test Cases ---\nif __name__ == \"__main__\":\n    test1 = [[1, 3], [2, 6], [8, 10], [15, 18]]\n    print(f\"Input: {test1} -> Output: {merge_intervals(test1)}\") \n    # Expected: [[1, 6], [8, 10], [15, 18]]\n\n    test2 = [[1, 4], [4, 5]]\n    print(f\"Input: {test2} -> Output: {merge_intervals(test2)}\") \n    # Expected: [[1, 5]]\n\n    test3 = [[1, 10], [2, 3], [4, 5], [6, 7]]\n    print(f\"Input: {test3} -> Output: {merge_intervals(test3)}\") \n    #",
       "created_at": "2026-12-03 13:00:36"
     },
@@ -1947,7 +1965,7 @@
       "output_tokens": 288,
       "usage_source": "reported",
       "tokens_per_sec": 46.09339079878264,
-      "cost_usd": null,
+      "cost_usd": 0.00012118,
       "output_text": "To solve this puzzle, you must use two different properties of a lightbulb: **light** and **heat**.\n\n### The Solution\n\n1.  **Label the switches** 1, 2, and 3.\n2.  **Turn Switch 1 ON** and leave it on for about 5–10 minutes.\n3.  **Turn Switch 1 OFF** and immediately **turn Switch 2 ON**.\n4.  **Enter the room.**\n\n### The Logic\n\nOnce you are inside the room, examine the three bulbs. Each bulb will be in a different state, allowing you to identify its switch:\n\n*   **The bulb that is ON** is controlled by **Switch 2** (the one currently in the \"on\" position).\n*   **The bulb that is OFF but HOT to the touch** is controlled by **Switch 1** (the one you left on long enough to heat up the filament/glass, then turned off).\n*   **The bulb that is OFF and COLD** is controlled by **Switch 3** (the one you never touched).\n\n### Summary Table\n\n| Bulb State | Switch |\n| :--- | :--- |\n| **Lit** | Switch 2 |\n| **Unlit & Warm** | Switch 1 |\n| **Unlit & Cold** | Switch 3 |",
       "created_at": "2026-12-03 13:00:37"
     },
@@ -1967,7 +1985,7 @@
       "output_tokens": 512,
       "usage_source": "reported",
       "tokens_per_sec": 85.78629535895763,
-      "cost_usd": null,
+      "cost_usd": 0.0001606,
       "output_text": "### The Explanation\n\nThe reason this happens is due to the combination of **function scoping** and the **JavaScript Event Loop**.\n\n1.  **Scope (`var`):** The keyword `var` is function-scoped (or global), not block-scoped. This means there is only **one single variable `i`** shared by all iterations of the loop. Every time the loop runs, it updates that same single variable.\n2.  **The Event Loop (`setTimeout`):** `setTimeout` is an asynchronous function. Even with a delay of `0`, the callback function is sent to the **Task Queue**. It will not execute until the current execution context (the `for` loop) has completely finished.\n3.  **The Result:** By the time the loop finishes and the first `console.log` is allowed to run, the loop has already completed its final iteration. At that point, the shared variable `i` has been incremented to `3`. Therefore, all three callbacks look at the same variable `i` and print `3`.\n\n---\n\n### Fix 1: Use `let` (Block Scoping)\n\nThe simplest and most modern way to fix this is to replace `var` with `let`. \n\n```javascript\nfor (let i = 0; i < 3; i++) { \n  setTimeout(() => console.log(i), 0); \n}\n```\n\n**Why it works:**\nUnlike `var`, the `let` keyword is **block-scoped**. In a `for` loop, using `let` creates a **new binding** for the variable `i` for every single iteration of the loop. Each `setTimeout` callback \"captures\" its own unique version of `i` that stays constant even as the loop continues.\n\n---\n\n### Fix 2: Use an IIFE (Immediately Invoked Function Expression)\n\nIf you are working in an older environment (ES5) where `let` is not available, you can use a closure to \"lock in\" the value.\n\n```javascript\nfor (var i = 0; i < 3; i++) {\n  (function(currentI) {\n    setTimeout(() => console.log(currentI), 0);\n  })(i);\n}\n```\n\n**Why it works:**\nWe wrap the `setTimeout` inside an anonymous function that we execute immediately. We pass the current value of `",
       "created_at": "2026-12-03 13:00:43"
     },
@@ -1987,7 +2005,7 @@
       "output_tokens": 512,
       "usage_source": "reported",
       "tokens_per_sec": 45.36953709931857,
-      "cost_usd": null,
+      "cost_usd": 0.00021364000000000002,
       "output_text": "In this scenario, the most critical clue is that **CPU utilization is low (40%) while latency has nearly quadrupled.** This indicates that the service is not compute-bound, but rather \"waiting\" on something else. The bottleneck is likely an external resource or a synchronization mechanism.\n\nHere are the three most likely bottlenecks and how to confirm them:\n\n### 1. Downstream Dependency / Database Contention\nSince the service is waiting, it is likely blocked by a call to a database, a cache (Redis), or a third-party API. As traffic doubles, the downstream resource may have hit its own concurrency limit, connection pool limit, or disk I/O ceiling, causing requests to queue up.\n\n*   **How to confirm:**\n    *   **Distributed Tracing (e.g., Jaeger, Honeycomb):** Examine the trace spans for the p99 requests. If the \"gap\" in the timeline occurs during a call to a specific downstream dependency, that dependency is the culprit.\n    *   **Dependency Metrics:** Check the latency and error rates of the downstream service. If their p99 latency has also spiked in correlation with your traffic increase, the bottleneck is external.\n    *   **Database Metrics:** Check for lock contention, slow queries, or exhaustion of the connection pool (e.g., `active_connections` vs `max_connections`).\n\n### 2. Resource Contention (Locking or Thread Exhaustion)\nEven with low CPU, the application might be suffering from internal software bottlenecks. This often happens due to **lock contention** (multiple threads fighting for a single mutex/semaphore) or **thread pool exhaustion** (all available worker threads are blocked waiting for I/O, leaving no threads to process new requests).\n\n*   **How to confirm:**\n    *   **Thread Dumps:** Take multiple thread dumps (e.g., `jstack` for Java) during the latency spike. Analyze them to see if a large number of threads are in a `BLOCKED` or `WAITING` state, specifically pointing to the same monitor or lock object.\n    *   **Profiling (e.g., pprof, async-profiler):** Use a profiler to look at \"off-cpu\" time. Standard CPU profilers won't show this, but an off-cpu profiler will show exactly what the threads are doing while they are *not* using the CPU (e.g., waiting on",
       "created_at": "2026-12-03 13:00:49"
     },
@@ -2007,7 +2025,7 @@
       "output_tokens": 273,
       "usage_source": "reported",
       "tokens_per_sec": 44.44233198131181,
-      "cost_usd": null,
+      "cost_usd": 0.00011531,
       "output_text": "To order the five individuals from shortest to tallest, we can use a step-by-step logical deduction based on the information provided.\n\n### Step 1: Establish the relationship between Alice, Bob, and Carol\n*   **Clue 1:** \"Alice is taller than Bob.\" ($Alice > Bob$)\n*   **Clue 2:** \"Carol is shorter than Bob.\" ($Bob > Carol$)\n*   **Deduction:** Combining these, we get the sequence: **Carol < Bob < Alice**.\n\n### Step 2: Integrate Dana into the sequence\n*   **Clue 3:** \"Dana is taller than Alice...\" ($Dana > Alice$)\n*   **Deduction:** We add Dana to our existing chain: **Carol < Bob < Alice < Dana**.\n\n### Step 3: Integrate Eve into the sequence\n*   **Clue 4:** \"...but [Dana is] shorter than Eve.\" ($Eve > Dana$)\n*   **Deduction:** We add Eve to the end of our chain: **Carol < Bob < Alice < Dana < Eve**.\n\n***\n\n### Final Order (Shortest to Tallest):\n1. **Carol**\n2. **Bob**\n3. **Alice**\n4. **Dana**\n5. **Eve**",
       "created_at": "2026-12-03 13:00:56"
     },
@@ -2027,7 +2045,7 @@
       "output_tokens": 420,
       "usage_source": "reported",
       "tokens_per_sec": 44.95670433323194,
-      "cost_usd": null,
+      "cost_usd": 0.00017632,
       "output_text": "I would build **Feature A** first.\n\n### The Argument: Velocity & Learning\nIn a high-uncertainty environment, the goal is to maximize the **rate of learning** and **value delivery**.\n\n1.  **Higher ROI on Time:** Feature A delivers a 3% lift in just 2 weeks, whereas Feature B takes 5 weeks for an 8% lift. On a \"retention per week\" basis, Feature A is more efficient (1.5% per week vs. 1.6% per week—the difference is negligible, but the speed of delivery is the differentiator).\n2.  **Reduced Opportunity Cost:** By shipping A in 2 weeks, you realize value immediately and free up the engineer to pivot or iterate based on real user feedback while Feature B is still in development.\n3.  **Risk Mitigation:** Feature B is a larger \"bet.\" If the 8% assumption is wrong, you have wasted 5 weeks of engineering capacity. Feature A allows you to validate your hypothesis quickly with minimal sunk cost.\n\n### What extra data would change my mind?\nI would pivot to **Feature B** if any of the following were true:\n\n*   **The \"Floor\" Effect:** If our current retention is so low that a 3% lift is statistically insignificant or fails to move the needle on North Star metrics, the larger 8% jump becomes necessary.\n*   **Implementation Certainty:** If Feature A is a \"guess\" (high uncertainty) and Feature B is backed by rigorous user research or data (low uncertainty), I would prioritize the certain win.\n*   **Strategic Sequencing:** If Feature B is a foundational component that enables multiple other high-value features, its value is greater than its standalone retention lift.\n*   **Cost of Delay:** If the 3-week gap between A and B represents a critical window (e.g., a seasonal trend or a competitive launch), the long-term impact of B might outweigh the short-term gain of A.",
       "created_at": "2026-12-03 13:01:06"
     },
@@ -2047,7 +2065,7 @@
       "output_tokens": 65,
       "usage_source": "reported",
       "tokens_per_sec": 38.20045305737299,
-      "cost_usd": null,
+      "cost_usd": 0.00003705,
       "output_text": "```json\n{\n  \"name\": \"Priya Raman\",\n  \"email\": \"priya.raman@northwindlabs.io\",\n  \"company\": \"Northwind Labs\",\n  \"meeting_date\": \"2025-03-14\"\n}\n```",
       "created_at": "2026-12-03 13:01:09"
     },
@@ -2067,7 +2085,7 @@
       "output_tokens": 142,
       "usage_source": "reported",
       "tokens_per_sec": 45.376717508757324,
-      "cost_usd": null,
+      "cost_usd": 0.00006941000000000001,
       "output_text": "```json\n{\n  \"items\": [\n    {\n      \"sku\": \"KB-221\",\n      \"qty\": 3,\n      \"unit_price\": 49.5\n    },\n    {\n      \"sku\": \"MS-90\",\n      \"qty\": 2,\n      \"unit_price\": 19.99\n    },\n    {\n      \"sku\": \"HD-7\",\n      \"qty\": 1,\n      \"unit_price\": 34.0\n    }\n  ],\n  \"total\": 222.48\n}\n```",
       "created_at": "2026-12-03 13:01:14"
     },
@@ -2087,7 +2105,7 @@
       "output_tokens": 76,
       "usage_source": "reported",
       "tokens_per_sec": 45.00637470291391,
-      "cost_usd": null,
+      "cost_usd": 0.000043140000000000004,
       "output_text": "```json\n{\n  \"severity\": \"high\",\n  \"component\": \"payments-api\",\n  \"summary\": \"A bad deployment of v3.4.1 caused 502 errors for approximately 8% of checkout requests, resulting in failed payments before a rollback was completed.\",\n  \"customer_impact\": true\n}\n```",
       "created_at": "2026-12-03 13:01:16"
     },
@@ -2107,7 +2125,7 @@
       "output_tokens": 512,
       "usage_source": "reported",
       "tokens_per_sec": 53.79829377290011,
-      "cost_usd": null,
+      "cost_usd": 0.0001596,
       "output_text": "To solve this, we use a **Common Table Expression (CTE)** to first aggregate the total revenue per customer, and then apply the `DENSE_RANK()` (or `ROW_NUMBER()`) window function partitioned by the region.\n\n```sql\nWITH CustomerRevenue AS (\n    -- Step 1: Calculate total revenue per customer\n    SELECT \n        c.region,\n        c.name,\n        SUM(o.amount) AS total_revenue\n    FROM customers c\n    JOIN orders o ON c.id = o.customer_id\n    GROUP BY c.region, c.id, c.name\n),\nRankedCustomers AS (\n    -- Step 2: Rank customers within each region based on revenue\n    SELECT \n        region,\n        name,\n        total_revenue,\n        DENSE_RANK() OVER (PARTITION BY region ORDER BY total_revenue DESC) as revenue_rank\n    FROM CustomerRevenue\n)\n-- Step 3: Filter for the top 3\nSELECT \n    region,\n    name,\n    total_revenue\nFROM RankedCustomers\nWHERE revenue_rank <= 3\nORDER BY region, revenue_rank;\n```\n\n### Explanation:\n\n1.  **`CustomerRevenue` CTE**: \n    *   We `JOIN` the two tables on the customer ID.\n    *   We use `SUM(o.amount)` and `GROUP BY` to get the total spend for every individual customer. We include `c.id` in the grouping to ensure customers with the same name are treated as distinct entities.\n2.  **`RankedCustomers` CTE**:\n    *   We use the window function `DENSE_RANK()`. \n    *   `PARTITION BY region`: This tells PostgreSQL to \"restart\" the ranking calculation every time the region changes.\n    *   `ORDER BY total_revenue DESC`: This ensures the highest spender gets rank #1.\n    *   *Note: I used `DENSE_RANK()` instead of `ROW_NUMBER()`. If two customers have the exact same revenue, `DENSE_RANK` will give them the same rank, which is usually preferred in business reporting.*\n3.  **Final Select**:\n    *   We filter the results where the rank is less than or equal to 3.\n    *   We `ORDER BY` region and rank to make the output",
       "created_at": "2026-12-03 13:01:18"
     },
@@ -2127,7 +2145,7 @@
       "output_tokens": 111,
       "usage_source": "reported",
       "tokens_per_sec": 46.28893020012202,
-      "cost_usd": null,
+      "cost_usd": 0.00005688000000000001,
       "output_text": "```json\n[\n  {\n    \"date\": \"2024-09-02\",\n    \"event\": \"the beta opened\"\n  },\n  {\n    \"date\": \"2024-11-15\",\n    \"event\": \"the pricing change took effect\"\n  },\n  {\n    \"date\": \"2025-01-20\",\n    \"event\": \"general availability is planned\"\n  }\n]\n```",
       "created_at": "2026-12-03 13:01:19"
     },
@@ -2147,7 +2165,7 @@
       "output_tokens": 66,
       "usage_source": "reported",
       "tokens_per_sec": 44.57066857785642,
-      "cost_usd": null,
+      "cost_usd": 0.00003446,
       "output_text": "```json\n{\n  \"language\": \"TypeScript\",\n  \"framework\": \"Next.js\",\n  \"version\": \"14.2\",\n  \"dependencies\": [\n    \"zod\",\n    \"drizzle-orm\",\n    \"tailwindcss\"\n  ]\n}\n```",
       "created_at": "2026-12-03 13:01:21"
     },
@@ -2167,7 +2185,7 @@
       "output_tokens": 43,
       "usage_source": "reported",
       "tokens_per_sec": 37.54449693324065,
-      "cost_usd": null,
+      "cost_usd": 0.0000302,
       "output_text": "Streaming responses reduce perceived latency by displaying output incrementally as it is generated rather than waiting for the entire process to finish. However, this approach increases technical complexity, requiring clients to manage event streams and potential connection interruptions.",
       "created_at": "2026-12-03 13:01:22"
     },
@@ -2187,7 +2205,7 @@
       "output_tokens": 118,
       "usage_source": "reported",
       "tokens_per_sec": 40.32801080570109,
-      "cost_usd": null,
+      "cost_usd": 0.00006072,
       "output_text": "Here are three bullet points for a busy engineer:\n\n* **Performance vs. Complexity:** Caches speed up read-heavy workloads by reducing origin latency, but they introduce the complexity of **cache invalidation**.\n* **The Stale Data Risk:** Invalidation is the hardest part; use a combination of **TTL (Time-to-Live)** and **explicit purges** to prevent subtle bugs caused by stale data.\n* **The Availability Trap:** Caches improve availability by masking origin failures, but this can **hide underlying system issues** until the cache entries expire.",
       "created_at": "2026-12-03 13:01:26"
     },
@@ -2207,7 +2225,7 @@
       "output_tokens": 429,
       "usage_source": "reported",
       "tokens_per_sec": 47.77918070203349,
-      "cost_usd": null,
+      "cost_usd": 0.00013389999999999997,
       "output_text": "To implement this with `cancel` and `flush` methods, we must return a function that is augmented with these properties. We use a type intersection to ensure the returned function retains the original signature while adding the new methods.\n\n```typescript\ntype DebouncedFn<T extends (...args: any[]) => void> = T & {\n  cancel: () => void;\n  flush: () => void;\n};\n\nfunction debounce<T extends (...args: any[]) => void>(fn: T, ms: number): DebouncedFn<T> {\n  let timeoutId: ReturnType<typeof setTimeout> | null = null;\n  let lastArgs: Parameters<T> | null = null;\n\n  const debounced = (...args: Parameters<T>) => {\n    lastArgs = args;\n    if (timeoutId) clearTimeout(timeoutId);\n    timeoutId = setTimeout(() => {\n      if (lastArgs) fn(...lastArgs);\n      timeoutId = null;\n      lastArgs = null;\n    }, ms);\n  };\n\n  debounced.cancel = () => {\n    if (timeoutId) clearTimeout(timeoutId);\n    timeoutId = null;\n    lastArgs = null;\n  };\n\n  debounced.flush = () => {\n    if (timeoutId && lastArgs) fn(...lastArgs);\n    debounced.cancel();\n  };\n\n  return debounced as DebouncedFn<T>;\n}\n```\n\n### Key Features:\n1.  **Type Safety**: Uses `Parameters<T>` to ensure the debounced function accepts the exact same arguments as the original.\n2.  **`cancel()`**: Clears the pending timeout and wipes the stored arguments to prevent memory leaks or accidental execution.\n3.  **`flush()`**: Immediately executes the function with the most recent arguments and then cancels the pending timer.\n4.  **Complexity**: $O(1)$ space (excluding the closure) and $O(1)$ time per call.",
       "created_at": "2026-12-03 13:01:27"
     },
@@ -2227,7 +2245,7 @@
       "output_tokens": 58,
       "usage_source": "reported",
       "tokens_per_sec": 43.28139161367613,
-      "cost_usd": null,
+      "cost_usd": 0.00003646,
       "output_text": "We are moving our job queue to a managed vendor service to reduce manual maintenance and on-call workload. While this increases costs by 12%, it significantly lowers operational risk. The transition will occur in three controlled phases starting next sprint, each including a rollback plan to ensure stability.",
       "created_at": "2026-12-03 13:01:28"
     },
@@ -2247,7 +2265,7 @@
       "output_tokens": 86,
       "usage_source": "reported",
       "tokens_per_sec": 37.23565314664938,
-      "cost_usd": null,
+      "cost_usd": 0.00004545,
       "output_text": "**TL;DR:** The team proposes migrating from REST to a single GraphQL gateway to optimize data fetching and reduce mobile over-fetching.\n\n**Risks:**\n1. **Single Point of Failure:** The gateway becomes a critical shared component that, if compromised or offline, impacts all clients.\n2. **Increased Complexity:** Query performance is harder to predict, and existing URL-based caching mechanisms will require significant rework.",
       "created_at": "2026-12-03 13:01:31"
     },
@@ -2267,7 +2285,7 @@
       "output_tokens": 71,
       "usage_source": "reported",
       "tokens_per_sec": 43.296472160151794,
-      "cost_usd": null,
+      "cost_usd": 0.00004075,
       "output_text": "The primary trade-off is between performance and efficiency. Larger models offer superior reasoning and coding capabilities but incur higher costs and slower response times. Conversely, smaller models are faster and more economical, performing adequately on simpler tasks. To optimize this balance, many teams use a routing strategy, directing straightforward queries to smaller models and reserving larger models for complex challenges.",
       "created_at": "2026-12-03 13:01:33"
     },
@@ -2287,7 +2305,7 @@
       "output_tokens": 512,
       "usage_source": "reported",
       "tokens_per_sec": 42.92584869611089,
-      "cost_usd": null,
+      "cost_usd": 0.0001591,
       "output_text": "To achieve $O(1)$ time complexity for both `get` and `put` operations without using built-in ordered dictionaries, we must combine two data structures:\n1.  **A Hash Map (Dictionary):** To provide $O(1)$ access to any node by its key.\n2.  **A Doubly Linked List:** To maintain the order of usage. Moving an item to the \"front\" (most recently used) or removing the \"tail\" (least recently used) are $O(1)$ operations in a doubly linked list.\n\nHere is the implementation:\n\n```python\nclass Node:\n    def __init__(self, key=0, value=0):\n        self.key = key\n        self.value = value\n        self.prev = None\n        self.next = None\n\nclass LRUCache:\n    def __init__(self, capacity: int):\n        self.capacity = capacity\n        self.cache = {}  # Maps key -> Node\n        \n        # Dummy nodes to avoid null checks during insertion/deletion\n        self.head = Node()\n        self.tail = Node()\n        self.head.next = self.tail\n        self.tail.prev = self.head\n\n    def _remove(self, node):\n        \"\"\"Removes a node from the linked list.\"\"\"\n        prev_node = node.prev\n        next_node = node.next\n        prev_node.next = next_node\n        next_node.prev = prev_node\n\n    def _add_to_front(self, node):\n        \"\"\"Adds a node right after the dummy head (Most Recently Used).\"\"\"\n        node.next = self.head.next\n        node.prev = self.head\n        self.head.next.prev = node\n        self.head.next = node\n\n    def get(self, key: int) -> int:\n        if key in self.cache:\n            node = self.cache[key]\n            self._remove(node)\n            self._add_to_front(node)\n            return node.value\n        return -1\n\n    def put(self, key: int, value: int) -> None:\n        if key in self.cache:\n            self._remove(self.cache[key])\n        \n        new_node = Node(key,",
       "created_at": "2026-12-03 13:01:40"
     },
@@ -2307,7 +2325,7 @@
       "output_tokens": 372,
       "usage_source": "reported",
       "tokens_per_sec": 53.64130711459967,
-      "cost_usd": null,
+      "cost_usd": 0.000117,
       "output_text": "To find the cost of the ball, we can use a simple algebraic approach. Here is the step-by-step reasoning:\n\n### 1. Define the variables\nLet $x$ be the cost of the ball.\nSince the bat costs $1.00 more than the ball, we can represent the cost of the bat as $x + 1.00$.\n\n### 2. Set up the equation\nWe know that the total cost of both items is $1.10. Therefore:\n$$\\text{Cost of Ball} + \\text{Cost of Bat} = \\$1.10$$\n$$x + (x + 1.00) = 1.10$$\n\n### 3. Solve for $x$\nFirst, combine the like terms ($x + x$):\n$$2x + 1.00 = 1.10$$\n\nNext, subtract $1.00$ from both sides of the equation to isolate the term with $x$:\n$$2x = 1.10 - 1.00$$\n$$2x = 0.10$$\n\nFinally, divide both sides by $2$ to find the value of $x$:\n$$x = 0.10 / 2$$\n$$x = 0.05$$\n\n### 4. Verify the answer\n*   **Cost of the ball:** $0.05 (5 cents)\n*   **Cost of the bat ($1.00 more):** $1.05\n*   **Total cost:** $0.05 + $1.05 = $1.10\n\n**The ball costs $0.05 (or 5 cents).**",
       "created_at": "2026-12-03 13:01:48"
     },
@@ -2327,7 +2345,7 @@
       "output_tokens": 285,
       "usage_source": "reported",
       "tokens_per_sec": 51.6377879004407,
-      "cost_usd": null,
+      "cost_usd": 0.0000901,
       "output_text": "To solve this puzzle, you must use a variable other than just **light**: you must use **heat**.\n\n### The Solution\n\n1.  **Label the switches:** Call them Switch A, Switch B, and Switch C.\n2.  **The First Action:** Turn **Switch A** to the \"ON\" position and leave it on for about 5–10 minutes.\n3.  **The Second Action:** After the time has passed, turn **Switch A** to the \"OFF\" position and immediately turn **Switch B** to the \"ON\" position. Leave Switch C alone (OFF).\n4.  **The Final Step:** Enter the room immediately.\n\n### The Logic\n\nOnce you are inside the room, examine the three bulbs:\n\n*   **The bulb that is ON** is controlled by **Switch B** (the one you just turned on).\n*   **The bulb that is OFF but HOT to the touch** is controlled by **Switch A** (the one you left on long enough to heat up, then turned off).\n*   **The bulb that is OFF and COLD** is controlled by **Switch C** (the one you never touched).\n\nBy using both **sight** (is it lit?) and **touch** (is it warm?), you can distinguish between three different states using only one trip into the room.",
       "created_at": "2026-12-03 13:01:54"
     },
@@ -2347,7 +2365,7 @@
       "output_tokens": 512,
       "usage_source": "reported",
       "tokens_per_sec": 45.870204914144104,
-      "cost_usd": null,
+      "cost_usd": 0.0001604,
       "output_text": "In this scenario, the most critical clue is that **CPU utilization is low (40%) while latency has nearly quadrupled.** This indicates that the service is not \"compute-bound\" (it isn't struggling to process logic), but rather \"waiting-bound.\" The threads are likely blocked, waiting for a resource to become available.\n\nHere are the three most likely bottlenecks and how to confirm them:\n\n### 1. Downstream Dependency Saturation (I/O Bound)\nThe service is likely waiting on a database, a third-party API, or a microservice. As traffic doubled, the downstream dependency may have hit its own concurrency limit or connection pool limit, causing requests to queue up at the network/socket level.\n\n*   **How to confirm:**\n    *   **Distributed Tracing (e.g., Jaeger, Honeycomb):** Look at a trace for a p99 request. If the \"gap\" in the span represents time spent waiting for a child span (the downstream call) to complete, the bottleneck is external.\n    *   **Dependency Metrics:** Check the latency and error rates of the downstream service. If their p99 rose in tandem with yours, they are the culprit.\n    *   **Network I/O Metrics:** Check for increased TCP retransmissions or socket exhaustion on the host.\n\n### 2. Resource Contention: Connection Pool Exhaustion\nEven if the downstream service is fast, your service might be unable to talk to it because it has run out of available connections in its internal pools (e.g., Database Connection Pool, HTTP Client Pool, or Thread Pool). When the pool is empty, new requests must wait in a local queue before they can even attempt to send a request.\n\n*   **How to confirm:**\n    *   **Pool Metrics:** Check metrics for `connection_pool_wait_time` and `active_connections`. If `wait_time` is high and `active_connections` is at its maximum configured limit, you have a pool exhaustion issue.\n    *   **Thread Dumps:** Take a thread dump (e.g., `jstack` for Java). If a large number of threads are in a `WAITING` or `TIMED_WAITING` state specifically on a method related to `getConnection()` or `borrowObject()`, the pool is the bottleneck.\n\n### 3. Lock Contention (Concurrency/Synchronization)\nAs traffic increases, the probability",
       "created_at": "2026-12-03 13:02:06"
     },
@@ -2367,7 +2385,7 @@
       "output_tokens": 287,
       "usage_source": "reported",
       "tokens_per_sec": 46.7530252803743,
-      "cost_usd": null,
+      "cost_usd": 0.0000908,
       "output_text": "To order the five individuals from shortest to tallest, we can analyze the relationships step-by-step:\n\n### Step 1: Establish the relationship between Alice, Bob, and Carol\n*   **Clue 1:** \"Alice is taller than Bob.\" $\\rightarrow$ (Bob < Alice)\n*   **Clue 2:** \"Carol is shorter than Bob.\" $\\rightarrow$ (Carol < Bob)\n*   **Combined:** Since Carol is shorter than Bob, and Bob is shorter than Alice, the order is: **Carol < Bob < Alice**.\n\n### Step 2: Integrate Dana into the sequence\n*   **Clue 3:** \"Dana is taller than Alice...\" $\\rightarrow$ (Alice < Dana)\n*   **Combined with Step 1:** We now have **Carol < Bob < Alice < Dana**.\n\n### Step 3: Integrate Eve into the sequence\n*   **Clue 4:** \"...but [Dana is] shorter than Eve.\" $\\rightarrow$ (Dana < Eve)\n*   **Combined with Step 2:** We add Eve to the end of the existing chain: **Carol < Bob < Alice < Dana < Eve**.\n\n***\n\n### Final Order (Shortest to Tallest):\n1. **Carol**\n2. **Bob**\n3. **Alice**\n4. **Dana**\n5. **Eve**",
       "created_at": "2026-12-03 13:02:13"
     },
@@ -2387,7 +2405,7 @@
       "output_tokens": 436,
       "usage_source": "reported",
       "tokens_per_sec": 47.56739052643913,
-      "cost_usd": null,
+      "cost_usd": 0.0001372,
       "output_text": "I would build **Feature A** first.\n\n### The Argument: Velocity and Learning\nIn a product environment, the goal is to maximize the **rate of learning** and **value delivery** per unit of time.\n\n1.  **Higher ROI on Time:** Feature A delivers a 1.5% retention boost per week ($3\\% / 2$ weeks), whereas Feature B delivers only 1.6% per week ($8\\% / 5$ weeks). While the rates are nearly identical, Feature A allows you to realize value 3 weeks sooner.\n2.  **Reduced Opportunity Cost:** By shipping Feature A in 2 weeks, you gain 3 weeks of \"real world\" data. If Feature A performs differently than expected, you can pivot or iterate before committing the full 5 weeks to Feature B.\n3.  **Compounding Gains:** If you ship A, you gain +3% retention immediately. You can then use that extra retention (and the revenue/data it generates) to fund or inform the development of Feature B.\n\n### What extra data would change my mind?\nI would switch to **Feature B** if any of the following were true:\n\n*   **The \"Threshold\" Effect:** If the business is currently in a \"survival\" mode where a +3% lift is negligible, but an +8% lift is the specific threshold required to hit a critical KPI (e.g., reaching break-even or securing a funding round).\n*   **Confidence Intervals:** If the +3% estimate for Feature A has a high margin of error (e.g., $\\pm 4\\%$) while the +8% for Feature B is highly certain (e.g., $\\pm 0.5\\%$).\n*   **Dependency/Sequencing:** If Feature B is a foundational architectural change that makes future features significantly faster to build, whereas Feature A is a \"one-off\" cosmetic change.\n*   **Cost of Delay:** If the 3-week difference in shipping represents a massive loss in market share due to a competitor's upcoming launch.",
       "created_at": "2026-12-03 13:02:23"
     },
@@ -2407,7 +2425,7 @@
       "output_tokens": 65,
       "usage_source": "reported",
       "tokens_per_sec": 51.55222957754187,
-      "cost_usd": null,
+      "cost_usd": 0.000028,
       "output_text": "```json\n{\n  \"name\": \"Priya Raman\",\n  \"email\": \"priya.raman@northwindlabs.io\",\n  \"company\": \"Northwind Labs\",\n  \"meeting_date\": \"2025-03-14\"\n}\n```",
       "created_at": "2026-12-03 13:02:25"
     },
@@ -2427,7 +2445,7 @@
       "output_tokens": 142,
       "usage_source": "reported",
       "tokens_per_sec": 51.25304237696068,
-      "cost_usd": null,
+      "cost_usd": 0.000052300000000000004,
       "output_text": "```json\n{\n  \"items\": [\n    {\n      \"sku\": \"KB-221\",\n      \"qty\": 3,\n      \"unit_price\": 49.5\n    },\n    {\n      \"sku\": \"MS-90\",\n      \"qty\": 2,\n      \"unit_price\": 19.99\n    },\n    {\n      \"sku\": \"HD-7\",\n      \"qty\": 1,\n      \"unit_price\": 34.0\n    }\n  ],\n  \"total\": 222.48\n}\n```",
       "created_at": "2026-12-03 13:02:28"
     },
@@ -2447,7 +2465,7 @@
       "output_tokens": 81,
       "usage_source": "reported",
       "tokens_per_sec": 46.325689517354526,
-      "cost_usd": null,
+      "cost_usd": 0.0000341,
       "output_text": "```json\n{\n  \"severity\": \"high\",\n  \"component\": \"payments-api\",\n  \"summary\": \"A bad deployment of v3.4.1 caused 502 errors for approximately 8% of checkout requests between 02:14 and 02:41 UTC.\",\n  \"customer_impact\": true\n}\n```",
       "created_at": "2026-12-03 13:02:31"
     },
@@ -2467,7 +2485,7 @@
       "output_tokens": 111,
       "usage_source": "reported",
       "tokens_per_sec": 33.51943526943048,
-      "cost_usd": null,
+      "cost_usd": 0.0000429,
       "output_text": "```json\n[\n  {\n    \"date\": \"2024-09-02\",\n    \"event\": \"the beta opened\"\n  },\n  {\n    \"date\": \"2024-11-15\",\n    \"event\": \"the pricing change took effect\"\n  },\n  {\n    \"date\": \"2025-01-20\",\n    \"event\": \"general availability is planned\"\n  }\n]\n```",
       "created_at": "2026-12-03 13:02:34"
     },
@@ -2487,7 +2505,7 @@
       "output_tokens": 66,
       "usage_source": "reported",
       "tokens_per_sec": 34.31696670958559,
-      "cost_usd": null,
+      "cost_usd": 0.000026,
       "output_text": "```json\n{\n  \"language\": \"TypeScript\",\n  \"framework\": \"Next.js\",\n  \"version\": \"14.2\",\n  \"dependencies\": [\n    \"zod\",\n    \"drizzle-orm\",\n    \"tailwindcss\"\n  ]\n}\n```",
       "created_at": "2026-12-03 13:02:37"
     },
@@ -2507,7 +2525,7 @@
       "output_tokens": 43,
       "usage_source": "reported",
       "tokens_per_sec": 55.385618412079374,
-      "cost_usd": null,
+      "cost_usd": 0.000022899999999999998,
       "output_text": "Streaming responses reduce perceived latency by displaying output incrementally as it is generated rather than waiting for the entire process to finish. However, this approach introduces technical complexity, requiring clients to manage event streams and potential connection interruptions.",
       "created_at": "2026-12-03 13:02:38"
     },
@@ -2527,7 +2545,7 @@
       "output_tokens": 130,
       "usage_source": "reported",
       "tokens_per_sec": 42.633911131893086,
-      "cost_usd": null,
+      "cost_usd": 0.0000494,
       "output_text": "Here are three key takeaways for a busy engineer:\n\n*   **Primary Benefit:** Caches improve performance by reducing latency for read-heavy workloads, allowing repeated requests to bypass the slow origin.\n*   **The Main Challenge (Invalidation):** Managing stale data is the hardest part; you must choose between **TTL** (time-based expiration), **explicit purges** (event-based), or a hybrid approach to prevent subtle bugs.\n*   **The Availability Trade-off:** Caches can improve uptime by masking origin failures, but this can be dangerous as it may hide underlying system issues until the cached data expires.",
       "created_at": "2026-12-03 13:02:41"
     },
@@ -2547,7 +2565,7 @@
       "output_tokens": 61,
       "usage_source": "reported",
       "tokens_per_sec": 47.82652363347722,
-      "cost_usd": null,
+      "cost_usd": 0.0000285,
       "output_text": "We are migrating our job queue to a managed service to reduce manual maintenance and on-call workload. While this increases costs by 12%, it eliminates the burden of managing upgrades and failures. The transition will occur in three controlled phases starting next sprint, each including a rollback plan to ensure stability.",
       "created_at": "2026-12-03 13:02:43"
     },
@@ -2567,7 +2585,7 @@
       "output_tokens": 88,
       "usage_source": "reported",
       "tokens_per_sec": 58.142651056278304,
-      "cost_usd": null,
+      "cost_usd": 0.0000349,
       "output_text": "**TL;DR:** The team proposes migrating from REST to a GraphQL gateway to optimize data fetching for mobile clients, despite potential architectural complexities.\n\n**Risks:**\n1. **Single Point of Failure:** The gateway becomes a critical shared component that, if compromised or down, impacts all clients.\n2. **Operational Complexity:** Unpredictable query costs and the need to rework existing URL-based caching layers increase technical overhead.",
       "created_at": "2026-12-03 13:02:45"
     },
@@ -2587,9 +2605,13 @@
       "output_tokens": 72,
       "usage_source": "reported",
       "tokens_per_sec": 26.378908197795507,
-      "cost_usd": null,
+      "cost_usd": 0.0000311,
       "output_text": "The primary trade-off is between performance and efficiency. Larger models offer superior reasoning and coding capabilities but incur higher costs and slower response times. Conversely, smaller models are faster and more economical, performing comparably on simpler tasks. To optimize this balance, many teams use a routing strategy, directing easy queries to small models and reserving larger models for complex challenges.",
       "created_at": "2026-12-03 13:02:48"
     }
-  ]
+  ],
+  "repriced": {
+    "at": "2026-12-03T19:56:25.383Z",
+    "note": "cost recomputed from stored token counts; latency and tokens unchanged"
+  }
 }

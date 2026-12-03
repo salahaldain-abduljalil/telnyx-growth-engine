@@ -16,6 +16,11 @@ export const TIMEOUT_MS = 60_000;
 export const PRICING = {
   // Cloudflare Workers AI, fp8 build. Official table: $0.293 / 1M input, $2.253 / 1M output (26,668 / 204,805 neurons per 1M).
   'comp1:@cf/meta/llama-3.3-70b-instruct-fp8-fast': { in: 0.293, out: 2.253, source: 'https://developers.cloudflare.com/workers-ai/platform/pricing/', checked: '2026-12-02' },
+  // Gemma 4 26B A4B. Cloudflare: same official table (page dated 2026-11-18). Telnyx: public inference price page lists the model but does
+  // not say which service tier the row belongs to, so the tier is a caveat, not a fact. Telnyx Llama 3.3 70B has no input/output split on
+  // its pricing page (only a blended $0.0006 / 1K tokens on the model page), so it is deliberately left unpriced rather than guessed.
+  'comp1:@cf/google/gemma-4-26b-a4b-it': { in: 0.10, out: 0.30, source: 'https://developers.cloudflare.com/workers-ai/platform/pricing/', checked: '2026-12-03' },
+  'telnyx:google/gemma-4-26b-a4b-it': { in: 0.13, out: 0.40, source: 'https://telnyx.com/pricing/inference-api (service tier not stated on the page)', checked: '2026-12-03' },
 };
 
 function resolvePrice(prefix, providerKey, model) {
