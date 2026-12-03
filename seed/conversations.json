@@ -1,10 +1,57 @@
 [
-  { "url": "https://x.com/akshay_pachaar/status/2108497955049345102", "author": "akshay_pachaar", "text": "This inference engine runs LLMs 4x faster than llama.cpp: (Qwen3.5-9B at 92 tokens/s vs 23 tokens/s)" },
-  { "url": "https://x.com/daidaijiayu/status/2118235653725159464", "author": "daidaijiayu", "text": "small tip on tool latency for gpt-live: in codex voice, we are not putting the agent purely at the back of the voice system to keep latency low" },
-  { "url": "https://x.com/agihouse_org/article/2083269372420980784", "author": "agihouse_org", "text": "Voice Agents Research Brief — The Technical Stack Behind Realtime. Two latency concepts matter throughout: TTFT/TTFA and end-to-end response time." },
-  { "url": "https://x.com/FireworksAI_HQ/status/2057165186776399967", "author": "FireworksAI_HQ", "text": "We ran 720 browser agent tasks. One baseline model produced malformed outputs in ~1 out of every 5 calls, leading to retries while latency stayed stable." },
-  { "url": "https://x.com/AIatMeta/status/1781030627653095541", "author": "AIatMeta", "text": "Llama 3 uses a new tokenizer with a vocabulary of 128k tokens that encodes language much more efficiently and maintains inference efficiency." },
-  { "url": "https://x.com/FireworksAI_HQ/status/1712212563209945210", "author": "FireworksAI_HQ", "text": "Faster and accurate code completion is essential for building production-grade AI-powered coding assistants with low latency." },
-  { "url": "https://x.com/Oluwaphilemon1/status/2128360863832690781", "author": "Oluwaphilemon1", "text": "Qwen3.8-27B Hits 381 Tokens/s on a Single RTX 3090 using speculative decoding to accelerate token generation without hardware upgrades." },
-  { "url": "https://x.com/hyperbolic_labs/status/1917283791485428205", "author": "hyperbolic_labs", "text": "If an organization wants to deploy a large model (Llama-65B or larger) serving multiple users with low latency, vLLM and SGLang excel at real-time LLM-powered apps." }
+ {
+  "url": "https://x.com/kwindla/status/2025785150441660686",
+  "author": "kwindla",
+  "text": "Claude Sonnet 4.6 scores 100%, with a median TTFT of 850ms, on our standard LLM Voice Agent performance benchmark.\n\nIt's currently the fastest model that saturates this benchmark.\n\nI also re-ran the numbers for the whole leaderboard, and Claude Haiku 4.5 scored 98% with a TTFT of 637ms. This puts Haiku in front of GPT 5.1 in the rankings, and a bit better in \"intelligence\" than GPT 4.1, but 100ms slower.\n\nThis is the first time we've had an Anthropic model that's a really good fit for most of our voice agent use cases. And now we have two!\n\nOne reason to re-run a benchmark like this is that latency changes. We continuously monitor latency for all the models we regularly use."
+ },
+ {
+  "url": "https://x.com/akshay_pachaar/status/2108497955049345102",
+  "author": "akshay_pachaar",
+  "text": "This inference engine runs LLMs 4x faster than llama.cpp:\n\n(Qwen3.5-9B at 92 tokens/s on 16GB Mac)\n\nI ran Qwen3.5 9B on a base M5 MacBook Pro using three local inference engines, one at a time.\n\n→ llama.cpp reached 22.0 tokens/s\n→ MLX reached 25.1 tokens/s\n→ Uzu reached 92.1 tokens/s\n\nThe video shows all three runs side by side."
+ },
+ {
+  "url": "https://x.com/daidaijiayu/status/2118235653725159464",
+  "author": "daidaijiayu",
+  "text": "small tip on tool latency for gpt-live:\n\nin codex voice, we are not putting the agent purely at the back of the voice system and create a turn once the model delegate. We stream all audio, text, and delegate notification to the harness. So when the audio model decides to delegate, context is already been aggregated and built. This is how we reduce the  backend tool latency."
+ },
+ {
+  "url": "https://x.com/agihouse_org/article/2083269372420980784",
+  "author": "agihouse_org",
+  "text": "Voice Agents Research Brief — The Technical Stack Behind Realtime Conversation"
+ },
+ {
+  "url": "https://x.com/FireworksAI_HQ/status/2057165186776399967",
+  "author": "FireworksAI_HQ",
+  "text": "We ran 720 browser agent tasks with @nottecore across frontier models.\n\nOne baseline model produced malformed outputs in ~1 out of every 5 calls, leading to retries inside multi-step workflows.\n\nAcross Kimi K2.5, GLM-5, and MiniMax M2.5 served on Fireworks, retry rates were near zero and latency stayed stable even as tasks extended across multiple steps.\n\nSame workload. Same agent loop. Different execution behavior.\n\nThat gap is what shows up as cost, latency, and reliability divergence in production agent systems."
+ },
+ {
+  "url": "https://x.com/FireworksAI_HQ/status/1712212563209945210",
+  "author": "FireworksAI_HQ",
+  "text": "Fireworks achieve 3.5x better latency for blazing-fast code completion!\n\nFaster and more accurate code completion is essential for building production-grade AI-powered coding assistants.\n\nWe are excited to publish our new use case showing how our fast LLM inference platform improves multi-latency/single-line latency and high-quality code completion (2x in quality) for Cody, a popular AI coding assistant."
+ },
+ {
+  "url": "https://x.com/Oluwaphilemon1/status/2128360863832690781",
+  "author": "Oluwaphilemon1",
+  "text": "NVIDIA Releases a 4B Draft Model to Make Qwen3.8-27B Generate Faster\n\nNVIDIA has introduced a separate 4-billion-parameter draft model designed to accelerate token generation in Qwen3.8-27B.\n\nThe model is called Qwen3.5-4B-Qwen3.8-27B-Draft, and it uses speculative decoding to reduce the number of sequential generation steps required by the larger model.\n\nSpeculative decoding targets generation latency. It uses a smaller model to propose multiple tokens, allowing the larger model to verify them together."
+ },
+ {
+  "url": "https://x.com/ArtificialAnlys/status/1993878037226557519",
+  "author": "ArtificialAnlys",
+  "text": "Google TPU v6e vs AMD MI300X vs NVIDIA H100/B200: Artificial Analysis’ Hardware Benchmarking shows NVIDIA achieving a ~5x tokens-per-dollar advantage over TPU v6e (Trillium), and a ~2x advantage over MI300X, in our key inference cost metric"
+ },
+ {
+  "url": "https://x.com/kwindla/status/2030147519494103376",
+  "author": "kwindla",
+  "text": "(\"medium\" and \"high\" reasoning_effort are too slow for most voice agent use cases.)\n\nEvery token the model generates adds to latency. And for voice agents, we have pretty hard latency caps. We need a TTFT of less than 700ms. (The actual content TTFT; the first post-thinking token!)"
+ },
+ {
+  "url": "https://x.com/AIatMeta/status/1781030627653095541",
+  "author": "AIatMeta",
+  "text": "More technical details on the new Meta Llama 3 models announced today."
+ },
+ {
+  "url": "https://x.com/hyperbolic_labs/status/1917283791485428205",
+  "author": "hyperbolic_labs",
+  "text": "LLM Serving Frameworks: Ollama, vLLM, SGLang, and LLaMA.cpp Server"
+ }
 ]

@@ -6,6 +6,8 @@ export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&a
 const json = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
 const n0 = (v) => (v == null ? 'n/a' : Math.round(v).toLocaleString('en-US'));
 const usd = (v) => (v == null ? 'unknown' : `$${v.toFixed(2)}`);
+/** Escapes text, then turns http(s) URLs into clickable links (the copy button still copies plain text). */
+const linkify = (t) => esc(t).replace(/(https?:\/\/[^\s<]+)/g, (u) => `<a class="text-brand underline" target="_blank" rel="noopener noreferrer" href="${u}">${u}</a>`);
 const pct = (a, b) => (b ? `${((a / b) * 100).toFixed(1)}%` : '—');
 const ordinal = (n) => ['1st', '2nd', '3rd'][n - 1] || `${n}th`;
 
@@ -229,9 +231,9 @@ export function campaignPage({ slug, run, campaign, items }) {
 
   const card = (i, extra) => `<article class="bg-panel border border-line rounded-xl p-5">
     <div class="flex flex-wrap items-center gap-2 mb-3">${extra}${badge(i.generator === 'llm' ? 'written by model' : 'template', i.generator === 'llm' ? 'brand' : 'mute')}${badge(i.status, i.status === 'approved' ? 'brand' : 'amber')}</div>
-    <p id="t-${i.id}" class="whitespace-pre-wrap text-slate-100 leading-relaxed">${esc(i.text)}</p>
+    <p id="t-${i.id}" class="whitespace-pre-wrap text-slate-100 leading-relaxed">${linkify(i.text)}</p>
     <p class="text-xs mt-3 ${xLength(i.text) > 280 ? 'text-red-300' : 'text-mute'}">${xLength(i.text)} of 280 characters, link counts as 23</p>
-    <p class="text-xs text-mute mt-1 break-all">Tracking link: <span class="font-mono">${esc(i.meta.tracking_url)}</span></p>
+    <p class="text-xs text-mute mt-1 break-all">Tracking link: <a class="font-mono text-brand underline" target="_blank" rel="noopener noreferrer" href="${esc(i.meta.tracking_url)}">${esc(i.meta.tracking_url)}</a></p>
     ${i.kind === 'reply' ? `<div class="mt-4 border-t border-line pt-4"><p class="text-xs text-mute mb-1">Replying to <a class="text-brand underline" target="_blank" rel="noopener noreferrer" href="${esc(i.meta.conversation_url)}">@${esc(i.meta.author)}</a>${i.meta.mock ? ' (fabricated mock conversation)' : ''}</p><p class="text-sm text-slate-300 italic">${esc(i.meta.conversation_text)}</p></div>` : ''}
     <div class="mt-4 flex items-center gap-3">${copyBtn('t-' + i.id)}${approveBtn(i)}</div></article>`;
 
