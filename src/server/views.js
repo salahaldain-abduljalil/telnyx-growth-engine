@@ -267,22 +267,25 @@ export function reportPage({ slug, run, campaign, items, live, test }) {
     const by = new Map(rows.map((r) => [r.tracking_code, r]));
     const lines = items.map((i) => ({ label: labelFor(i), code: i.tracking_code, ...(by.get(i.tracking_code) || zero) }));
     lines.push({ label: 'Direct (no tracking link)', code: null, ...(by.get(null) || zero) });
-    const total = lines.reduce((t, l) => Object.fromEntries(Object.keys(zero).map((k) => [k, t[k] + l[k]])), { ...zero });
-    return { lines, total };
+    const sum = (ls) => ls.reduce((t, l) => Object.fromEntries(Object.keys(zero).map((k) => [k, t[k] + l[k]])), { ...zero });
+    const total = sum(lines);
+    const tracked = sum(lines.filter((l) => l.code));   // Direct visits have no click, so rates that start from clicks use tracked rows only
+    return { lines, total, tracked };
   };
   const table = (title, tone, note, data) => {
-    const { lines, total } = build(data);
+    const { lines, total, tracked } = build(data);
     const best = Math.max(...lines.filter((l) => l.code).map((l) => (l.views ? l.signups / l.views : 0)), 0);
     const row = (l, strong) => `<tr class="border-t border-line ${strong ? 'bg-ink font-medium text-white' : ''}">
       <td class="px-3 py-2.5 font-sans whitespace-nowrap">${esc(l.label)}${l.code ? ` <span class="text-mute font-mono text-xs">${esc(l.code)}</span>` : ''}</td>
       ${[l.clicks, l.views, l.playground, l.success, l.signups].map((v) => `<td class="px-3 py-2.5 text-right">${v}</td>`).join('')}
-      <td class="px-3 py-2.5 text-right">${pct(l.views, l.clicks)}</td><td class="px-3 py-2.5 text-right">${pct(l.playground, l.views)}</td><td class="px-3 py-2.5 text-right">${pct(l.success, l.playground)}</td>
-      <td class="px-3 py-2.5 text-right ${l.code && l.views && best > 0 && l.signups / l.views === best ? 'text-brand font-semibold' : ''}">${pct(l.signups, l.views)}</td><td class="px-3 py-2.5 text-right">${pct(l.signups, l.clicks)}</td></tr>`;
+      <td class="px-3 py-2.5 text-right">${pct(l.cv ?? l.views, l.clicks)}</td><td class="px-3 py-2.5 text-right">${pct(l.playground, l.views)}</td><td class="px-3 py-2.5 text-right">${pct(l.success, l.playground)}</td>
+      <td class="px-3 py-2.5 text-right ${l.code && l.views && best > 0 && l.signups / l.views === best ? 'text-brand font-semibold' : ''}">${pct(l.signups, l.views)}</td><td class="px-3 py-2.5 text-right">${pct(l.cs ?? l.signups, l.clicks)}</td></tr>`;
     return `<section class="mt-10"><div class="flex flex-wrap items-center gap-3"><h2 class="font-display text-xl font-semibold text-white">${title}</h2>${badge(tone === 'red' ? 'TEST DATA: synthetic traffic' : 'real visitors', tone)}</div>
       <p class="text-sm text-mute mt-1">${note}</p>
       <div class="overflow-x-auto mt-4 border border-line rounded-xl bg-panel"><table class="w-full text-sm"><thead class="text-mute"><tr class="text-right">
         <th class="px-3 py-2.5 text-left font-medium">Source</th>${['Clicks', 'Page views', 'Playground users', 'Inference OK', 'Signup clicks', 'Click to view', 'View to playground', 'Playground to OK', 'View to signup', 'Click to signup'].map((h) => `<th class="px-3 py-2.5 font-medium whitespace-nowrap">${h}</th>`).join('')}</tr></thead>
-        <tbody class="font-mono">${lines.map((l) => row(l)).join('')}${row({ label: 'Total', code: null, ...total }, true)}</tbody></table></div></section>`;
+        <tbody class="font-mono">${lines.map((l) => row(l)).join('')}${row({ label: 'Total', code: null, ...total, cv: tracked.views, cs: tracked.signups }, true)}</tbody></table></div>
+      <p class="text-xs text-mute mt-2">In the Total row, the two rates that start from clicks use tracked sources only: Direct visits have no click, so counting them would push the rate above 100%.</p></section>`;
   };
 
   const body = `${mockBanner(campaign.source)}${adminNav(slug, 'report')}
