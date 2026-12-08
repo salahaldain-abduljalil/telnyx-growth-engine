@@ -12,6 +12,7 @@ import { renderBenchmarkPng } from '../core/chartGenerator.js';
 import { stream } from '../core/clients.js';
 import * as V from './views.js';
 import { RAW_DIR } from '../config/paths.js';
+import { SEED_DIR } from '../core/seed.js';
 
 const COOKIE_DAYS = 7;
 const PLAYGROUND_MAX_TOKENS = 300;
@@ -123,8 +124,13 @@ export function createApp() {
 
   app.get('/raw/:slug', (req, res) => {
     const m = model(req.params.slug); if (!m?.run.raw_path) return missing(res, req.params.slug);
-    const file = path.resolve(m.run.raw_path);
-    if (!file.startsWith(path.resolve(RAW_DIR) + path.sep) || !fs.existsSync(file)) return res.status(404).type('text').send('Raw file not found on this server.');
+    // raw_path may have been stored on another machine (Windows separators...): use only the file name.
+    const base = path.basename(String(m.run.raw_path).replace(/\\/g, '/'));
+    const file = [RAW_DIR, path.join(SEED_DIR, 'raw')]
+      .map((d) => path.resolve(d, base))
+      .find((f) => fs.existsSync(f));
+    if (!file) return res.status(404).type('text').send('Raw file not found on this server.');
+
     res.type('application/json').set('Content-Disposition', `attachment; filename="${path.basename(file)}"`).sendFile(file);
   });
 
